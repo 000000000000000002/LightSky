@@ -3,30 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#081422">
+<meta name="theme-color" content="#0a0812">
 <meta name="robots" content="noindex">
 <title>光遇 · 我们的照片</title>
-<meta name="description" content="八张一起飞过的傍晚：光遇好友照片墙。">
+<meta name="description" content="八张一起飞过的傍晚：一片会流动的星海，一列悬浮的照片，和一只坐在石头上的猫。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l3.2 8.6L28 15l-8.8 3.4L16 29l-3.2-10.6L4 15l8.8-3.4z' fill='%23ffc46b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/photo.css">
 </head>
 <body>
 
-<canvas id="stars" class="sky__stars" aria-hidden="true"></canvas>
-<div class="sky__glow" aria-hidden="true"></div>
+<!-- 星海：星云 / 星点 / 流星 -->
+<canvas id="sky" class="sky" aria-hidden="true"></canvas>
+<!-- 极光光带 -->
+<div class="aurora" aria-hidden="true">
+  <i class="aurora__band aurora__band--1"></i>
+  <i class="aurora__band aurora__band--2"></i>
+  <i class="aurora__band aurora__band--3"></i>
+</div>
+<div class="glow" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<nav class="rail" id="rail" aria-label="章节">
+  <a class="rail__dot is-on" href="#ch1" aria-label="第一段：起风的地方"></a>
+  <a class="rail__dot" href="#ch2" aria-label="第二段：天色变暗之前"></a>
+  <a class="rail__dot" href="#ch3" aria-label="第三段：光落成一条河"></a>
+</nav>
 
 <div class="wrap">
-  <header class="hd">
-    <span class="hd__eyebrow"><i class="spark"></i>光遇 · 好友相册</span>
-    <h1 class="hd__title">光遇 · 我们的照片</h1>
-    <p class="hd__sub">八张一起飞过的傍晚，风把云吹成了海。</p>
-    <p class="hd__hint">
-      <span class="hint--touch">点开任意一张 · 手机左右滑切换</span>
-      <span class="hint--mouse">点击任意一张放大 · 方向键切换</span>
-    </p>
+
+  <header class="hero" id="hero">
+    <div class="hero__halo" aria-hidden="true"></div>
+    <p class="hero__eyebrow"><i class="spark"></i>光遇 · 好友相册</p>
+    <h1 class="hero__title" id="heroTitle">光遇 · 我们的照片</h1>
+    <span class="hero__sweep" aria-hidden="true"></span>
+    <p class="hero__sub">八张一起飞过的傍晚，风把云吹成了海。</p>
+    <div class="hero__meta">
+      <span>8 张</span><i></i><span>3 段旅程</span><i></i><span>一起飞过的季节</span>
+    </div>
+    <div class="hero__act">
+      <button class="btn-start" id="startBtn" type="button">走进星海</button>
+      <button class="btn-gyro" id="gyroBtn" type="button" aria-pressed="false" hidden>陀螺仪 关</button>
+    </div>
+    <p class="hero__hint">点击照片放大 · 手机左右滑切换 · 下滑关闭</p>
   </header>
 
-  <main class="wall" id="wall" aria-label="照片墙"></main>
+  <main class="scene" id="scene" aria-label="照片墙"></main>
 
   <footer class="ft">
     <span>星光是借的，照片是我们的</span>
@@ -34,59 +55,62 @@
   </footer>
 
   <div class="cat-dock">
-<!-- ===== 小猫 ===== -->
-<div class="cat" id="cat" role="button" tabindex="0" aria-label="摸摸小猫">
-  <span class="cat__bubble" id="catBubble" aria-live="polite">喵~</span>
-  <span class="cat__hearts" id="catHearts" aria-hidden="true"></span>
-  <span class="cat__zzz" aria-hidden="true">z z</span>
-  <svg class="cat__svg" viewBox="0 0 120 124" aria-hidden="true">
-    <!-- 尾巴 -->
-    <g class="cat__tail">
-      <path d="M88 96c13 5 22-4 20-15-1-8-8-12-13-8-4 3-3 9 2 11 6 2 8 6 3 9-4 2-8 1-10-1z" fill="#f2b079"/>
-      <path d="M107 76c0-4-3-7-7-7" stroke="#e49a63" stroke-width="3" fill="none" stroke-linecap="round"/>
-    </g>
-    <!-- 身体 -->
-    <g class="cat__torso">
-      <ellipse cx="60" cy="96" rx="28" ry="21" fill="#fbe3c2"/>
-      <ellipse cx="60" cy="104" rx="17" ry="11" fill="#fff6e9"/>
-      <path d="M38 112c1 3 4 5 8 5M82 112c-1 3-4 5-8 5" stroke="#eec9a4" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    </g>
-    <!-- 头 -->
-    <g class="cat__head">
-      <path class="cat__ear cat__ear--l" d="M35 46 30 20c-.5-3 2.5-5 5-3l18 16z" fill="#fbe3c2" stroke="#efc79e" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M37 41 35 27l10 9z" fill="#f7b5a0"/>
-      <path class="cat__ear cat__ear--r" d="M85 46 90 20c.5-3-2.5-5-5-3L67 33z" fill="#fbe3c2" stroke="#efc79e" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M83 41 85 27l-10 9z" fill="#f7b5a0"/>
-      <ellipse cx="60" cy="60" rx="32" ry="28" fill="#fbe3c2"/>
-      <!-- 橘色斑纹 -->
-      <path d="M60 33c3 0 4 4 3 6M49 34c-2 1-3 4-2 6M71 34c2 1 3 4 2 6" stroke="#f2b079" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-      <path d="M25 58c-3 1-5 4-4 7M95 58c3 1 5 4 4 7" stroke="#efc79e" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <!-- 眼睛 -->
-      <g class="cat__eyes">
-        <g class="cat__eye"><ellipse cx="47" cy="59" rx="5" ry="6.2" fill="#3b2a22"/><circle cx="48.7" cy="56.4" r="1.7" fill="#fff"/></g>
-        <g class="cat__eye"><ellipse cx="73" cy="59" rx="5" ry="6.2" fill="#3b2a22"/><circle cx="74.7" cy="56.4" r="1.7" fill="#fff"/></g>
-      </g>
-      <!-- 闭眼（摸头 / 睡觉） -->
-      <g class="cat__closed">
-        <path d="M41 59c3 4 8 4 11 0M68 59c3 4 8 4 11 0" stroke="#3b2a22" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      </g>
-      <path d="M57 67h6l-3 3z" fill="#e08a6b"/>
-      <path d="M60 70c0 2-3 4-6 4M60 70c0 2 3 4 6 4" stroke="#c98a6c" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <ellipse cx="37" cy="68" rx="5.4" ry="3.2" fill="rgba(240,140,100,.35)"/>
-      <ellipse cx="83" cy="68" rx="5.4" ry="3.2" fill="rgba(240,140,100,.35)"/>
-      <g class="cat__whiskers" stroke="#e9c6a3" stroke-width="1.6" stroke-linecap="round">
-        <path d="M29 62 12 58M29 67 11 68M91 62l17-4M91 67l18 1"/>
-      </g>
-    </g>
-    <!-- 前爪 -->
-    <g class="cat__paws">
-      <ellipse cx="46" cy="114" rx="7.4" ry="5.2" fill="#fff6e9" stroke="#f0d3b2" stroke-width="1.6"/>
-      <ellipse cx="74" cy="114" rx="7.4" ry="5.2" fill="#fff6e9" stroke="#f0d3b2" stroke-width="1.6"/>
-      <path d="M43 114h6M71 114h6" stroke="#eec9a4" stroke-width="1.4" stroke-linecap="round"/>
-    </g>
-  </svg>
-</div>
+    <div class="cat" id="cat" role="button" tabindex="0" aria-label="摸摸小猫">
+      <span class="cat__stone" aria-hidden="true"></span>
+      <span class="cat__bubble" id="catBubble" aria-live="polite">喵~</span>
+      <span class="cat__hearts" id="catHearts" aria-hidden="true"></span>
+      <span class="cat__zzz" aria-hidden="true">z z</span>
+      <div class="cat__body">
+        <svg class="cat__svg" viewBox="0 0 120 124" aria-hidden="true">
+          <!-- 尾巴 -->
+          <g class="cat__tail">
+            <path d="M88 96c13 5 22-4 20-15-1-8-8-12-13-8-4 3-3 9 2 11 6 2 8 6 3 9-4 2-8 1-10-1z" fill="#f2b079"/>
+            <path d="M107 76c0-4-3-7-7-7" stroke="#e49a63" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- 身体 -->
+          <g class="cat__torso">
+            <ellipse cx="60" cy="96" rx="28" ry="21" fill="#fbe3c2"/>
+            <ellipse cx="60" cy="104" rx="17" ry="11" fill="#fff6e9"/>
+            <path d="M38 112c1 3 4 5 8 5M82 112c-1 3-4 5-8 5" stroke="#eec9a4" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- 头 -->
+          <g class="cat__head">
+            <path class="cat__ear cat__ear--l" d="M35 46 30 20c-.5-3 2.5-5 5-3l18 16z" fill="#fbe3c2" stroke="#efc79e" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M37 41 35 27l10 9z" fill="#f7b5a0"/>
+            <path class="cat__ear cat__ear--r" d="M85 46 90 20c.5-3-2.5-5-5-3L67 33z" fill="#fbe3c2" stroke="#efc79e" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M83 41 85 27l-10 9z" fill="#f7b5a0"/>
+            <ellipse cx="60" cy="60" rx="32" ry="28" fill="#fbe3c2"/>
+            <!-- 橘色斑纹 -->
+            <path d="M60 33c3 0 4 4 3 6M49 34c-2 1-3 4-2 6M71 34c2 1 3 4 2 6" stroke="#f2b079" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+            <path d="M25 58c-3 1-5 4-4 7M95 58c3 1 5 4 4 7" stroke="#efc79e" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- 眼睛 -->
+            <g class="cat__eyes">
+              <g class="cat__eye"><ellipse cx="47" cy="59" rx="5" ry="6.2" fill="#3b2a22"/><circle cx="48.7" cy="56.4" r="1.7" fill="#fff"/></g>
+              <g class="cat__eye"><ellipse cx="73" cy="59" rx="5" ry="6.2" fill="#3b2a22"/><circle cx="74.7" cy="56.4" r="1.7" fill="#fff"/></g>
+            </g>
+            <!-- 闭眼（摸头 / 睡觉） -->
+            <g class="cat__closed">
+              <path d="M41 59c3 4 8 4 11 0M68 59c3 4 8 4 11 0" stroke="#3b2a22" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            </g>
+            <path d="M57 67h6l-3 3z" fill="#e08a6b"/>
+            <path d="M60 70c0 2-3 4-6 4M60 70c0 2 3 4 6 4" stroke="#c98a6c" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="37" cy="68" rx="5.4" ry="3.2" fill="rgba(240,140,100,.35)"/>
+            <ellipse cx="83" cy="68" rx="5.4" ry="3.2" fill="rgba(240,140,100,.35)"/>
+            <g class="cat__whiskers" stroke="#e9c6a3" stroke-width="1.6" stroke-linecap="round">
+              <path d="M29 62 12 58M29 67 11 68M91 62l17-4M91 67l18 1"/>
+            </g>
+          </g>
+          <!-- 前爪 -->
+          <g class="cat__paws">
+            <ellipse cx="46" cy="114" rx="7.4" ry="5.2" fill="#fff6e9" stroke="#f0d3b2" stroke-width="1.6"/>
+            <ellipse cx="74" cy="114" rx="7.4" ry="5.2" fill="#fff6e9" stroke="#f0d3b2" stroke-width="1.6"/>
+            <path d="M43 114h6M71 114h6" stroke="#eec9a4" stroke-width="1.4" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+    </div>
   </div>
+
 </div>
 
 <!-- ===== 灯箱 ===== -->
@@ -116,7 +140,6 @@
   </div>
   <p class="lb__hint">左右滑动切换 · 下滑关闭</p>
 </div>
-
 
 <script src="assets/js/photo.js"></script>
 </body>
