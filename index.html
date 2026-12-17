@@ -3,115 +3,314 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0a0812">
+<meta name="theme-color" content="#0b0705">
 <meta name="robots" content="noindex">
-<title>光遇 · 我们的照片</title>
-<meta name="description" content="八张一起飞过的傍晚：一片会流动的星海，一列悬浮的照片，和一只坐在石头上的猫。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l3.2 8.6L28 15l-8.8 3.4L16 29l-3.2-10.6L4 15l8.8-3.4z' fill='%23ffc46b'/%3E%3C/svg%3E">
+<title>夜航 · 八格 | 光遇胶片</title>
+<meta name="description" content="一卷没有冲洗的胶片，记着我们飞过的八个傍晚。向下滚动，胶片开始转动。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23140d08'/%3E%3Crect x='5' y='9' width='22' height='14' rx='2' fill='none' stroke='%23ffb35c' stroke-width='1.6'/%3E%3Cpath d='M13 13l7 3-7 3z' fill='%23ffb35c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/photo.css">
+<script>
+/* 尊重系统「减弱动态效果」；?motion=on 为访客主动开启动效 */
+(function () {
+  var m = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (m && !/[?&]motion=on/.test(location.search)) {
+    document.documentElement.classList.add('is-static');
+  }
+})();
+</script>
 </head>
 <body>
 
-<!-- 星海：星云 / 星点 / 流星 -->
-<canvas id="sky" class="sky" aria-hidden="true"></canvas>
-<!-- 极光光带 -->
-<div class="aurora" aria-hidden="true">
-  <i class="aurora__band aurora__band--1"></i>
-  <i class="aurora__band aurora__band--2"></i>
-  <i class="aurora__band aurora__band--3"></i>
-</div>
-<div class="glow" aria-hidden="true"></div>
-<div class="vignette" aria-hidden="true"></div>
+<!-- 放映机光斑 / 光漏 -->
+<div class="leak" aria-hidden="true"><i></i><i></i></div>
 
-<nav class="rail" id="rail" aria-label="章节">
-  <a class="rail__dot is-on" href="#ch1" aria-label="第一段：起风的地方"></a>
-  <a class="rail__dot" href="#ch2" aria-label="第二段：天色变暗之前"></a>
-  <a class="rail__dot" href="#ch3" aria-label="第三段：光落成一条河"></a>
-</nav>
+<main>
+  <section class="reel" id="reel">
+    <div class="stage" id="stage">
 
-<div class="wrap">
+      <div class="beam" aria-hidden="true"></div>
 
-  <header class="hero" id="hero">
-    <div class="hero__halo" aria-hidden="true"></div>
-    <p class="hero__eyebrow"><i class="spark"></i>光遇 · 好友相册</p>
-    <h1 class="hero__title" id="heroTitle">光遇 · 我们的照片</h1>
-    <span class="hero__sweep" aria-hidden="true"></span>
-    <p class="hero__sub">八张一起飞过的傍晚，风把云吹成了海。</p>
-    <div class="hero__meta">
-      <span>8 张</span><i></i><span>3 段旅程</span><i></i><span>一起飞过的季节</span>
-    </div>
-    <div class="hero__act">
-      <button class="btn-start" id="startBtn" type="button">走进星海</button>
-      <button class="btn-gyro" id="gyroBtn" type="button" aria-pressed="false" hidden>陀螺仪 关</button>
-    </div>
-    <p class="hero__hint">点击照片放大 · 手机左右滑切换 · 下滑关闭</p>
-  </header>
+      <header class="hud">
+        <span class="hud__brand"><i></i>光遇 · 夜航胶片</span>
+        <span class="hud__mid">ROLL 01 &nbsp;/&nbsp; 8 EXP &nbsp;/&nbsp; 24 FPS</span>
+        <button class="hud__btn" id="soundBtn" type="button" aria-pressed="false">
+          <span class="hud__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span id="soundTxt">放映声 关</span>
+        </button>
+        <button class="hud__btn hud__btn--motion" id="motionBtn" type="button" hidden>播放动态版</button>
+      </header>
 
-  <main class="scene" id="scene" aria-label="照片墙"></main>
+      <div class="viewport" id="viewport">
+        <div class="strip" id="strip">
 
-  <footer class="ft">
-    <span>星光是借的，照片是我们的</span>
-    <span class="ft__count">8 张</span>
-  </footer>
+          <div class="lead" id="lead">
+            <span class="lead__bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <p class="lead__k">KODAK 5219 · TUNGSTEN 500T · 8 EXP</p>
+            <h1 class="lead__t">夜航<span class="lead__dot">·</span><em>八格</em></h1>
+            <p class="lead__s">一卷没有冲洗的胶片<br>记着我们飞过的八个傍晚</p>
+            <button class="lead__go" id="startBtn" type="button">开始放映 <span aria-hidden="true">↘</span></button>
+            <p class="lead__hint">向下滚动 · 胶片开始转动</p>
+            <span class="lead__mark" aria-hidden="true">1A</span>
+          </div>
 
-  <div class="cat-dock">
-    <div class="cat" id="cat" role="button" tabindex="0" aria-label="摸摸小猫">
-      <span class="cat__stone" aria-hidden="true"></span>
-      <span class="cat__bubble" id="catBubble" aria-live="polite">喵~</span>
-      <span class="cat__hearts" id="catHearts" aria-hidden="true"></span>
-      <span class="cat__zzz" aria-hidden="true">z z</span>
-      <div class="cat__body">
-        <svg class="cat__svg" viewBox="0 0 120 124" aria-hidden="true">
-          <!-- 尾巴 -->
-          <g class="cat__tail">
-            <path d="M88 96c13 5 22-4 20-15-1-8-8-12-13-8-4 3-3 9 2 11 6 2 8 6 3 9-4 2-8 1-10-1z" fill="#f2b079"/>
-            <path d="M107 76c0-4-3-7-7-7" stroke="#e49a63" stroke-width="3" fill="none" stroke-linecap="round"/>
-          </g>
-          <!-- 身体 -->
-          <g class="cat__torso">
-            <ellipse cx="60" cy="96" rx="28" ry="21" fill="#fbe3c2"/>
-            <ellipse cx="60" cy="104" rx="17" ry="11" fill="#fff6e9"/>
-            <path d="M38 112c1 3 4 5 8 5M82 112c-1 3-4 5-8 5" stroke="#eec9a4" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-          </g>
-          <!-- 头 -->
-          <g class="cat__head">
-            <path class="cat__ear cat__ear--l" d="M35 46 30 20c-.5-3 2.5-5 5-3l18 16z" fill="#fbe3c2" stroke="#efc79e" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M37 41 35 27l10 9z" fill="#f7b5a0"/>
-            <path class="cat__ear cat__ear--r" d="M85 46 90 20c.5-3-2.5-5-5-3L67 33z" fill="#fbe3c2" stroke="#efc79e" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M83 41 85 27l-10 9z" fill="#f7b5a0"/>
-            <ellipse cx="60" cy="60" rx="32" ry="28" fill="#fbe3c2"/>
-            <!-- 橘色斑纹 -->
-            <path d="M60 33c3 0 4 4 3 6M49 34c-2 1-3 4-2 6M71 34c2 1 3 4 2 6" stroke="#f2b079" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-            <path d="M25 58c-3 1-5 4-4 7M95 58c3 1 5 4 4 7" stroke="#efc79e" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <!-- 眼睛 -->
-            <g class="cat__eyes">
-              <g class="cat__eye"><ellipse cx="47" cy="59" rx="5" ry="6.2" fill="#3b2a22"/><circle cx="48.7" cy="56.4" r="1.7" fill="#fff"/></g>
-              <g class="cat__eye"><ellipse cx="73" cy="59" rx="5" ry="6.2" fill="#3b2a22"/><circle cx="74.7" cy="56.4" r="1.7" fill="#fff"/></g>
-            </g>
-            <!-- 闭眼（摸头 / 睡觉） -->
-            <g class="cat__closed">
-              <path d="M41 59c3 4 8 4 11 0M68 59c3 4 8 4 11 0" stroke="#3b2a22" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-            </g>
-            <path d="M57 67h6l-3 3z" fill="#e08a6b"/>
-            <path d="M60 70c0 2-3 4-6 4M60 70c0 2 3 4 6 4" stroke="#c98a6c" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <ellipse cx="37" cy="68" rx="5.4" ry="3.2" fill="rgba(240,140,100,.35)"/>
-            <ellipse cx="83" cy="68" rx="5.4" ry="3.2" fill="rgba(240,140,100,.35)"/>
-            <g class="cat__whiskers" stroke="#e9c6a3" stroke-width="1.6" stroke-linecap="round">
-              <path d="M29 62 12 58M29 67 11 68M91 62l17-4M91 67l18 1"/>
-            </g>
-          </g>
-          <!-- 前爪 -->
-          <g class="cat__paws">
-            <ellipse cx="46" cy="114" rx="7.4" ry="5.2" fill="#fff6e9" stroke="#f0d3b2" stroke-width="1.6"/>
-            <ellipse cx="74" cy="114" rx="7.4" ry="5.2" fill="#fff6e9" stroke="#f0d3b2" stroke-width="1.6"/>
-            <path d="M43 114h6M71 114h6" stroke="#eec9a4" stroke-width="1.4" stroke-linecap="round"/>
-          </g>
-        </svg>
+          <button class="frame" type="button" data-index="0" aria-label="查看第 1 张：云野的星台">
+            <span class="frame__mark" aria-hidden="true">1A &nbsp; 01</span>
+            <span class="frame__imgwrap">
+              <picture>
+                <source srcset="assets/img/p1-960.webp" type="image/webp">
+                <img src="assets/img/p1-960.jpg" alt="光遇截图：云野的星台" width="960" height="600" decoding="async">
+              </picture>
+              <span class="frame__dev" aria-hidden="true"></span>
+            </span>
+            <span class="frame__cap">
+              <span class="frame__no">01</span>
+              <span class="frame__t">云野的星台</span>
+              <span class="frame__d">并肩站着，谁也没说话。</span>
+            </span>
+          </button>
+
+          <button class="frame" type="button" data-index="1" aria-label="查看第 2 张：风起的时候">
+            <span class="frame__mark" aria-hidden="true">2 &nbsp; 02</span>
+            <span class="frame__imgwrap">
+              <picture>
+                <source srcset="assets/img/p2-960.webp" type="image/webp">
+                <img src="assets/img/p2-960.jpg" alt="光遇截图：风起的时候" width="960" height="600" decoding="async">
+              </picture>
+              <span class="frame__dev" aria-hidden="true"></span>
+            </span>
+            <span class="frame__cap">
+              <span class="frame__no">02</span>
+              <span class="frame__t">风起的时候</span>
+              <span class="frame__d">围巾被吹向同一个方向。</span>
+            </span>
+          </button>
+
+          <button class="frame" type="button" data-index="2" aria-label="查看第 3 张：转过身就看见你">
+            <span class="frame__mark" aria-hidden="true">3A &nbsp; 03</span>
+            <span class="frame__imgwrap">
+              <picture>
+                <source srcset="assets/img/p3-960.webp" type="image/webp">
+                <img src="assets/img/p3-960.jpg" alt="光遇截图：转过身就看见你" width="960" height="600" decoding="async">
+              </picture>
+              <span class="frame__dev" aria-hidden="true"></span>
+            </span>
+            <span class="frame__cap">
+              <span class="frame__no">03</span>
+              <span class="frame__t">转过身就看见你</span>
+              <span class="frame__d">一转身，正好对上视线。</span>
+            </span>
+          </button>
+
+          <button class="frame" type="button" data-index="3" aria-label="查看第 4 张：一起等天色变暗">
+            <span class="frame__mark" aria-hidden="true">4 &nbsp; 04</span>
+            <span class="frame__imgwrap">
+              <picture>
+                <source srcset="assets/img/p4-960.webp" type="image/webp">
+                <img src="assets/img/p4-960.jpg" alt="光遇截图：一起等天色变暗" width="960" height="600" decoding="async">
+              </picture>
+              <span class="frame__dev" aria-hidden="true"></span>
+            </span>
+            <span class="frame__cap">
+              <span class="frame__no">04</span>
+              <span class="frame__t">一起等天色变暗</span>
+              <span class="frame__d">蓝得很慢，我们也不急。</span>
+            </span>
+          </button>
+
+          <button class="frame" type="button" data-index="4" aria-label="查看第 5 张：黑衣旅人">
+            <span class="frame__mark" aria-hidden="true">5A &nbsp; 05</span>
+            <span class="frame__imgwrap">
+              <picture>
+                <source srcset="assets/img/p5-960.webp" type="image/webp">
+                <img src="assets/img/p5-960.jpg" alt="光遇截图：黑衣旅人" width="960" height="600" decoding="async">
+              </picture>
+              <span class="frame__dev" aria-hidden="true"></span>
+            </span>
+            <span class="frame__cap">
+              <span class="frame__no">05</span>
+              <span class="frame__t">黑衣旅人</span>
+              <span class="frame__d">那天他难得正经站好。</span>
+            </span>
+          </button>
+
+          <button class="frame" type="button" data-index="5" aria-label="查看第 6 张：展开翅膀的那一秒">
+            <span class="frame__mark" aria-hidden="true">6 &nbsp; 06</span>
+            <span class="frame__imgwrap">
+              <picture>
+                <source srcset="assets/img/p6-960.webp" type="image/webp">
+                <img src="assets/img/p6-960.jpg" alt="光遇截图：展开翅膀的那一秒" width="960" height="600" decoding="async">
+              </picture>
+              <span class="frame__dev" aria-hidden="true"></span>
+            </span>
+            <span class="frame__cap">
+              <span class="frame__no">06</span>
+              <span class="frame__t">展开翅膀的那一秒</span>
+              <span class="frame__d">蓝色翅膀刚好接住剩下的光。</span>
+            </span>
+          </button>
+
+          <button class="frame" type="button" data-index="6" aria-label="查看第 7 张：光落成一条河">
+            <span class="frame__mark" aria-hidden="true">7A &nbsp; 07</span>
+            <span class="frame__imgwrap">
+              <picture>
+                <source srcset="assets/img/p7-960.webp" type="image/webp">
+                <img src="assets/img/p7-960.jpg" alt="光遇截图：光落成一条河" width="960" height="600" decoding="async">
+              </picture>
+              <span class="frame__dev" aria-hidden="true"></span>
+            </span>
+            <span class="frame__cap">
+              <span class="frame__no">07</span>
+              <span class="frame__t">光落成一条河</span>
+              <span class="frame__d">夜里的光点，一路铺到山脚。</span>
+            </span>
+          </button>
+
+          <button class="frame" type="button" data-index="7" aria-label="查看第 8 张：山巅的星环">
+            <span class="frame__mark" aria-hidden="true">8 &nbsp; 08</span>
+            <span class="frame__imgwrap">
+              <picture>
+                <source srcset="assets/img/p8-960.webp" type="image/webp">
+                <img src="assets/img/p8-960.jpg" alt="光遇截图：山巅的星环" width="960" height="600" decoding="async">
+              </picture>
+              <span class="frame__dev" aria-hidden="true"></span>
+            </span>
+            <span class="frame__cap">
+              <span class="frame__no">08</span>
+              <span class="frame__t">山巅的星环</span>
+              <span class="frame__d">抬头的时候，星正好排成一圈。</span>
+            </span>
+          </button>
+
+          <div class="tail" id="tail">
+            <span class="tail__mark" aria-hidden="true">9</span>
+            <p class="tail__k">END OF ROLL</p>
+            <h2 class="tail__t">胶卷到此为止<br>故事还在继续</h2>
+            <p class="tail__s">八个傍晚冲印完毕。<br>下面是从暗房里取出的接触印相。</p>
+            <a class="tail__go" href="#sheet">看接触印相 <span aria-hidden="true">↓</span></a>
+          </div>
+
+        </div>
       </div>
-    </div>
-  </div>
 
-</div>
+      <nav class="rail" id="rail" aria-label="胶片格导航">
+        <button type="button" class="rail__tick is-on" data-jump="0" aria-label="第 1 格：云野的星台"></button>
+        <button type="button" class="rail__tick" data-jump="1" aria-label="第 2 格：风起的时候"></button>
+        <button type="button" class="rail__tick" data-jump="2" aria-label="第 3 格：转过身就看见你"></button>
+        <button type="button" class="rail__tick" data-jump="3" aria-label="第 4 格：一起等天色变暗"></button>
+        <button type="button" class="rail__tick" data-jump="4" aria-label="第 5 格：黑衣旅人"></button>
+        <button type="button" class="rail__tick" data-jump="5" aria-label="第 6 格：展开翅膀的那一秒"></button>
+        <button type="button" class="rail__tick" data-jump="6" aria-label="第 7 格：光落成一条河"></button>
+        <button type="button" class="rail__tick" data-jump="7" aria-label="第 8 格：山巅的星环"></button>
+      </nav>
+
+      <div class="hud-foot">
+        <span class="hud-foot__n"><b id="counter">00</b> / 08</span>
+        <span class="hud-foot__tc" id="timecode">00:00:00:00</span>
+      </div>
+
+      <div class="cat-dock">
+        <div class="cat" id="cat" role="button" tabindex="0" aria-label="摸摸小猫">
+          <span class="cat__bubble" id="catBubble" aria-live="polite">喵~</span>
+          <span class="cat__hearts" id="catHearts" aria-hidden="true"></span>
+          <span class="cat__zzz" aria-hidden="true">z z</span>
+          <div class="cat__body">
+            <svg class="cat__svg" viewBox="0 0 120 124" aria-hidden="true">
+              <g class="cat__tail">
+                <path d="M88 96c13 5 22-4 20-15-1-8-8-12-13-8-4 3-3 9 2 11 6 2 8 6 3 9-4 2-8 1-10-1z" fill="#f2b079"/>
+                <path d="M107 76c0-4-3-7-7-7" stroke="#e49a63" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </g>
+              <g class="cat__torso">
+                <ellipse cx="60" cy="96" rx="28" ry="21" fill="#fbe3c2"/>
+                <ellipse cx="60" cy="104" rx="17" ry="11" fill="#fff6e9"/>
+                <path d="M38 112c1 3 4 5 8 5M82 112c-1 3-4 5-8 5" stroke="#eec9a4" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              </g>
+              <g class="cat__head">
+                <path class="cat__ear cat__ear--l" d="M35 46 30 20c-.5-3 2.5-5 5-3l18 16z" fill="#fbe3c2" stroke="#efc79e" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M37 41 35 27l10 9z" fill="#f7b5a0"/>
+                <path class="cat__ear cat__ear--r" d="M85 46 90 20c.5-3-2.5-5-5-3L67 33z" fill="#fbe3c2" stroke="#efc79e" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M83 41 85 27l-10 9z" fill="#f7b5a0"/>
+                <ellipse cx="60" cy="60" rx="32" ry="28" fill="#fbe3c2"/>
+                <path d="M60 33c3 0 4 4 3 6M49 34c-2 1-3 4-2 6M71 34c2 1 3 4 2 6" stroke="#f2b079" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                <path d="M25 58c-3 1-5 4-4 7M95 58c3 1 5 4 4 7" stroke="#efc79e" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <g class="cat__eyes">
+                  <g class="cat__eye"><ellipse cx="47" cy="59" rx="5" ry="6.2" fill="#3b2a22"/><circle cx="48.7" cy="56.4" r="1.7" fill="#fff"/></g>
+                  <g class="cat__eye"><ellipse cx="73" cy="59" rx="5" ry="6.2" fill="#3b2a22"/><circle cx="74.7" cy="56.4" r="1.7" fill="#fff"/></g>
+                </g>
+                <g class="cat__closed">
+                  <path d="M41 59c3 4 8 4 11 0M68 59c3 4 8 4 11 0" stroke="#3b2a22" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                </g>
+                <path d="M57 67h6l-3 3z" fill="#e08a6b"/>
+                <path d="M60 70c0 2-3 4-6 4M60 70c0 2 3 4 6 4" stroke="#c98a6c" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <ellipse cx="37" cy="68" rx="5.4" ry="3.2" fill="rgba(240,140,100,.35)"/>
+                <ellipse cx="83" cy="68" rx="5.4" ry="3.2" fill="rgba(240,140,100,.35)"/>
+                <g class="cat__whiskers" stroke="#e9c6a3" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M29 62 12 58M29 67 11 68M91 62l17-4M91 67l18 1"/>
+                </g>
+              </g>
+              <g class="cat__paws">
+                <ellipse cx="46" cy="114" rx="7.4" ry="5.2" fill="#fff6e9" stroke="#f0d3b2" stroke-width="1.6"/>
+                <ellipse cx="74" cy="114" rx="7.4" ry="5.2" fill="#fff6e9" stroke="#f0d3b2" stroke-width="1.6"/>
+                <path d="M43 114h6M71 114h6" stroke="#eec9a4" stroke-width="1.4" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="coda" id="sheet">
+    <div class="coda__hd">
+      <p class="coda__k">DARKROOM · CONTACT SHEET 01</p>
+      <h2 class="coda__t">冲印完成</h2>
+      <p class="coda__s">八格都在这儿了。点任意一张，可以看原尺寸。</p>
+    </div>
+    <div class="sheet" id="sheetGrid">
+      <button class="sheet__cell" type="button" data-index="0" aria-label="查看第 1 张：云野的星台">
+        <span class="sheet__no">1A</span>
+        <picture><source srcset="assets/img/p1-960.webp" type="image/webp"><img src="assets/img/p1-960.jpg" alt="光遇截图：云野的星台" width="960" height="600" loading="lazy" decoding="async"></picture>
+        <span class="sheet__t">云野的星台</span>
+      </button>
+      <button class="sheet__cell" type="button" data-index="1" aria-label="查看第 2 张：风起的时候">
+        <span class="sheet__no">2</span>
+        <picture><source srcset="assets/img/p2-960.webp" type="image/webp"><img src="assets/img/p2-960.jpg" alt="光遇截图：风起的时候" width="960" height="600" loading="lazy" decoding="async"></picture>
+        <span class="sheet__t">风起的时候</span>
+      </button>
+      <button class="sheet__cell" type="button" data-index="2" aria-label="查看第 3 张：转过身就看见你">
+        <span class="sheet__no">3A</span>
+        <picture><source srcset="assets/img/p3-960.webp" type="image/webp"><img src="assets/img/p3-960.jpg" alt="光遇截图：转过身就看见你" width="960" height="600" loading="lazy" decoding="async"></picture>
+        <span class="sheet__t">转过身就看见你</span>
+      </button>
+      <button class="sheet__cell" type="button" data-index="3" aria-label="查看第 4 张：一起等天色变暗">
+        <span class="sheet__no">4</span>
+        <picture><source srcset="assets/img/p4-960.webp" type="image/webp"><img src="assets/img/p4-960.jpg" alt="光遇截图：一起等天色变暗" width="960" height="600" loading="lazy" decoding="async"></picture>
+        <span class="sheet__t">一起等天色变暗</span>
+      </button>
+      <button class="sheet__cell" type="button" data-index="4" aria-label="查看第 5 张：黑衣旅人">
+        <span class="sheet__no">5A</span>
+        <picture><source srcset="assets/img/p5-960.webp" type="image/webp"><img src="assets/img/p5-960.jpg" alt="光遇截图：黑衣旅人" width="960" height="600" loading="lazy" decoding="async"></picture>
+        <span class="sheet__t">黑衣旅人</span>
+      </button>
+      <button class="sheet__cell" type="button" data-index="5" aria-label="查看第 6 张：展开翅膀的那一秒">
+        <span class="sheet__no">6</span>
+        <picture><source srcset="assets/img/p6-960.webp" type="image/webp"><img src="assets/img/p6-960.jpg" alt="光遇截图：展开翅膀的那一秒" width="960" height="600" loading="lazy" decoding="async"></picture>
+        <span class="sheet__t">展开翅膀的那一秒</span>
+      </button>
+      <button class="sheet__cell" type="button" data-index="6" aria-label="查看第 7 张：光落成一条河">
+        <span class="sheet__no">7A</span>
+        <picture><source srcset="assets/img/p7-960.webp" type="image/webp"><img src="assets/img/p7-960.jpg" alt="光遇截图：光落成一条河" width="960" height="600" loading="lazy" decoding="async"></picture>
+        <span class="sheet__t">光落成一条河</span>
+      </button>
+      <button class="sheet__cell" type="button" data-index="7" aria-label="查看第 8 张：山巅的星环">
+        <span class="sheet__no">8</span>
+        <picture><source srcset="assets/img/p8-960.webp" type="image/webp"><img src="assets/img/p8-960.jpg" alt="光遇截图：山巅的星环" width="960" height="600" loading="lazy" decoding="async"></picture>
+        <span class="sheet__t">山巅的星环</span>
+      </button>
+    </div>
+    <p class="coda__ft">星光是借的，照片是我们的 · 8 格全在这里</p>
+  </section>
+</main>
 
 <!-- ===== 灯箱 ===== -->
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbTitle" aria-hidden="true">
