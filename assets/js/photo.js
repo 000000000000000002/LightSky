@@ -1013,10 +1013,67 @@
       return { start: function () {}, stop: function () {}, scene: function () { return 0; } };
     }
     const DUR = [2600, 2800, 3600, 3400, 3400, 3000, 3800, 3000];
-    let i = 0, timer = null, running = false;
+    /* 台词归属：谁说话，气泡就锚在谁头顶 */
+    const LINES = [
+      { who: 'crab', t: '咔咔！' },
+      { who: 'kid', t: '呀！' },
+      { who: 'crab', t: '别追啦！' },
+      { who: 'crab', t: '给你～' },
+      { who: 'kid', t: '好看！' },
+      { who: 'crab', t: '嘿咻～' },
+      { who: 'kid', t: 'z z' },
+      { who: 'both', t: '嘿嘿' }
+    ];
+    const says = {
+      crab: $('.toon-say--crab', stage),
+      kid: $('.toon-say--kid', stage),
+      both: $('.toon-say--both', stage)
+    };
+    const toons = { crab: $('.crab-root', stage), kid: $('.kid-root', stage) };
+    let i = 0, timer = null, running = false, sayRaf = 0, sayOn = null;
+
+    function placeSay(el, ax, ay) {
+      const sr = stage.getBoundingClientRect();
+      const w = el.offsetWidth, h = el.offsetHeight;
+      let x = ax - sr.left - w / 2;
+      x = clamp(x, 4 - sr.left, document.documentElement.clientWidth - 6 - sr.left - w);
+      el.style.setProperty('--bx', x.toFixed(1) + 'px');
+      el.style.setProperty('--by', (ay - sr.top - h - 12).toFixed(1) + 'px');
+      el.style.setProperty('--tail', (ax - sr.left - x).toFixed(1) + 'px');
+    }
+
+    function followSay() {
+      const el = sayOn && says[sayOn];
+      if (!el || !toons.crab || !toons.kid) return;
+      const cr = toons.crab.getBoundingClientRect();
+      const kr = toons.kid.getBoundingClientRect();
+      if (sayOn === 'crab') placeSay(el, cr.left + cr.width / 2, cr.top + cr.height * .04);
+      else if (sayOn === 'kid') placeSay(el, kr.left + kr.width / 2, kr.top + kr.height * .04);
+      else placeSay(el, (cr.left + cr.width / 2 + kr.left + kr.width / 2) / 2, Math.min(cr.top, kr.top) + kr.height * .04);
+      sayRaf = requestAnimationFrame(followSay);
+    }
+
+    function showLine(n) {
+      const L = LINES[n] || LINES[0];
+      Object.keys(says).forEach(function (k) { if (says[k]) says[k].classList.remove('is-on'); });
+      if (sayRaf) { cancelAnimationFrame(sayRaf); sayRaf = 0; }
+      sayOn = L.who;
+      const el = says[sayOn];
+      if (!el) return;
+      el.textContent = L.t;
+      el.classList.add('is-on');
+      followSay();
+    }
+
+    function hideLine() {
+      Object.keys(says).forEach(function (k) { if (says[k]) says[k].classList.remove('is-on'); });
+      if (sayRaf) { cancelAnimationFrame(sayRaf); sayRaf = 0; }
+      sayOn = null;
+    }
 
     function tick() {
       stage.setAttribute('data-scene', String(i + 1));
+      showLine(i);
       timer = setTimeout(function () {
         i = (i + 1) % DUR.length;
         tick();
@@ -1034,6 +1091,7 @@
       running = false;
       if (timer) { clearTimeout(timer); timer = null; }
       stage.removeAttribute('data-scene');
+      hideLine();
     }
 
     document.addEventListener('visibilitychange', function () {
@@ -1046,6 +1104,7 @@
       start: start,
       stop: stop,
       scene: function () { return i + 1; },
+      line: function () { return sayOn; },
       total: DUR.length
     };
   }
