@@ -1012,7 +1012,7 @@
     if (!stage) {
       return { start: function () {}, stop: function () {}, scene: function () { return 0; } };
     }
-    const DUR = [2600, 2400, 3200, 3000, 3000, 2600, 3200, 2800];
+    const DUR = [2600, 2800, 3600, 3400, 3400, 3000, 3800, 3000];
     let i = 0, timer = null, running = false;
 
     function tick() {
