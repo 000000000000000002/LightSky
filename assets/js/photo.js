@@ -72,6 +72,7 @@
     burn.setAttribute('aria-hidden', 'true');
     stage.appendChild(burn);
     let burnTimer = null;
+    const shutter = $('.shutter', stage);
 
     function measure() {
       if (reduce) return;
@@ -107,8 +108,16 @@
       burn.classList.remove('is-on');
       void burn.offsetWidth;
       burn.classList.add('is-on');
+      if (shutter) {
+        shutter.classList.remove('is-on');
+        void shutter.offsetWidth;
+        shutter.classList.add('is-on');
+      }
       clearTimeout(burnTimer);
-      burnTimer = setTimeout(function () { burn.classList.remove('is-on'); }, 560);
+      burnTimer = setTimeout(function () {
+        burn.classList.remove('is-on');
+        if (shutter) shutter.classList.remove('is-on');
+      }, 560);
     }
 
     function setText(n) {
@@ -117,8 +126,13 @@
       ctx.shown = n;
       counter.textContent = n > 0 ? String(n).padStart(2, '0') : '00';
       ticks.forEach(function (t, i) { t.classList.toggle('is-on', i === n - 1); });
+      const numEl = counter.parentElement;
+      numEl.classList.remove('is-flip');
+      void numEl.offsetWidth;
+      numEl.classList.add('is-flip');
       if (n > 0 && prev > 0) {
         catLook(n > prev ? 1 : -1);
+        advanceHook(n > prev ? 1 : -1);
         flash();
       }
     }
@@ -151,20 +165,41 @@
       if (ir > cr) { sh = im.naturalHeight; sw = sh * cr; sx = (im.naturalWidth - sw) / 2; sy = 0; }
       else { sw = im.naturalWidth; sh = sw / cr; sx = 0; sy = (im.naturalHeight - sh) / 2; }
 
-      const amp = 26 * Math.pow(1 - dev, 1.4) * (isTouch ? 0.62 : 1);
-      const rows = isTouch ? 11 : 16;
+      const sp = Math.min(Math.abs(ctx.vel || 0), 46);
+      const amp = (26 * Math.pow(1 - dev, 1.4) + sp * 0.5) * (isTouch ? 0.62 : 1);
+      const rows = isTouch ? 12 : 20;
       const rh = ch / rows;
       const t = ts * 0.0022;
 
       warpCtx.clearRect(0, 0, cw, ch);
       for (let i = 0; i < rows; i++) {
         const n = Math.sin(i * 0.85 + t * 2.6) * 0.5 + Math.sin(i * 2.1 - t * 1.4) * 0.5;
-        const dx = clamp(n * amp, -40, 40);
+        const dx = clamp(n * amp, -46, 46);
         warpCtx.drawImage(
           im,
           sx, sy + (i * sh) / rows, sw, sh / rows + sh / rows * 0.06,
           dx, i * rh, cw, rh + 1
         );
+      }
+
+      /* 走片拖影：只在桌面端、速度快时叠两层 */
+      if (!isTouch && sp > 5) {
+        const off = clamp(sp * 0.55, 0, 24) * (ctx.vel < 0 ? -1 : 1);
+        warpCtx.globalAlpha = 0.12;
+        warpCtx.drawImage(im, sx, sy, sw, sh, -off, 0, cw, ch);
+        warpCtx.drawImage(im, sx, sy, sw, sh, off * 1.35, 0, cw, ch);
+        warpCtx.globalAlpha = 1;
+      }
+
+      /* 湿片上的高光带 */
+      if (dev < 0.9) {
+        const hy = (((ts * 0.00009 + 0.15) % 1) * (ch + 120)) - 60;
+        const hg = warpCtx.createLinearGradient(0, hy - ch * 0.1, 0, hy + ch * 0.1);
+        hg.addColorStop(0, 'rgba(255,236,200,0)');
+        hg.addColorStop(0.5, 'rgba(255,248,228,.16)');
+        hg.addColorStop(1, 'rgba(255,236,200,0)');
+        warpCtx.fillStyle = hg;
+        warpCtx.fillRect(0, hy - ch * 0.1, cw, ch * 0.2);
       }
       warp.style.opacity = String(clamp((1 - dev * dev) * 1.25, 0, 1));
     }
@@ -176,13 +211,18 @@
     function sync(dt, force) {
       const p = progress();
       ctx.target = ctx.pathA + p * (ctx.pathB - ctx.pathA);
+      const prevPos = ctx.pos;
       if (force) ctx.pos = ctx.target;
       else {
         const k = 1 - Math.pow(0.86, Math.max(dt, 8) / 16.667);
         ctx.pos += (ctx.target - ctx.pos) * k;
       }
+      const vRaw = force ? 0 : (ctx.pos - prevPos) / Math.max(dt, 8) * 16.667;
+      ctx.vel = ctx.vel == null ? vRaw : ctx.vel * 0.7 + vRaw * 0.3;
 
-      strip.style.transform = 'translate3d(' + (ctx.W / 2 - ctx.pos).toFixed(2) + 'px,0,0)';
+      /* 胶片在片门里的轻微跳动 */
+      const wob = ctx.lite ? 0 : clamp(Math.sin(ctx.pos * 0.032) * Math.abs(ctx.vel) * 0.05, -1.6, 1.6);
+      strip.style.transform = 'translate3d(' + (ctx.W / 2 - ctx.pos).toFixed(2) + 'px,' + wob.toFixed(2) + 'px,0)';
 
       const fw = ctx.fw || 1;
       let near = 0, nearD = 1e9;
@@ -198,12 +238,14 @@
           f.style.setProperty('--dev', dev.toFixed(3));
           f.style.setProperty('--ry', ctx.lite ? '0deg' : (-d * 24).toFixed(2) + 'deg');
           f.style.setProperty('--tz', ctx.lite ? '0px' : (dev * 46).toFixed(1) + 'px');
+          f.style.setProperty('--py', ctx.lite ? '0px' : clamp(d * 9, -14, 14).toFixed(1) + 'px');
           f.style.setProperty('--fo', (1 - Math.min(ad, 1.3) * 0.12).toFixed(3));
           f.classList.remove('is-far');
         } else {
           f.style.setProperty('--dev', '0');
           f.style.setProperty('--ry', ctx.lite ? '0deg' : (d > 0 ? '-40deg' : '40deg'));
           f.style.setProperty('--tz', '0px');
+          f.style.setProperty('--py', '0px');
           f.style.setProperty('--fo', '0.35');
           f.classList.add('is-far');
         }
@@ -326,8 +368,8 @@
   function createSound() {
     const btn = $('#soundBtn');
     const txt = $('#soundTxt');
-    if (!btn) return { toggle() {}, on: false };
-    let ctx = null, master = null, noiseGain = null, on = false, nodes = [];
+    if (!btn) return { toggle: function () {}, clack: function () {}, isOn: function () { return false; } };
+    let ctx = null, master = null, noiseGain = null, on = false, nodes = [], clickBuf = null;
 
     function build() {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -384,6 +426,32 @@
       src.start();
       lfo.start();
       nodes.push(src, lfo);
+
+      /* 过片咔哒声的素材 */
+      const clen = Math.floor(ctx.sampleRate * 0.05);
+      clickBuf = ctx.createBuffer(1, clen, ctx.sampleRate);
+      const cd = clickBuf.getChannelData(0);
+      for (let i = 0; i < clen; i++) {
+        cd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / clen, 4);
+      }
+    }
+
+    function clack() {
+      if (!on || !ctx || !clickBuf) return;
+      try {
+        const t = ctx.currentTime;
+        const s = ctx.createBufferSource();
+        s.buffer = clickBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1500 + Math.random() * 700;
+        bp.Q.value = 1.5;
+        const g = ctx.createGain();
+        g.gain.value = 0.16;
+        s.connect(bp).connect(g).connect(master);
+        s.start(t);
+        s.stop(t + 0.1);
+      } catch (err) {}
     }
 
     function toggle() {
@@ -403,7 +471,7 @@
     }
 
     btn.addEventListener('click', toggle);
-    return { toggle: toggle, isOn: function () { return on; } };
+    return { toggle: toggle, isOn: function () { return on; }, clack: clack };
   }
 
   /* ---------------- 灯箱 ---------------- */
@@ -651,6 +719,7 @@
 
   /* ---------------- 小猫 ---------------- */
   let catLook = function () {};
+  let advanceHook = function () {};
   const cat = createCat();
   catLook = cat.look;
 
@@ -791,6 +860,7 @@
   const reel = createReel();
   const lb = createLightbox();
   const sound = createSound();
+  advanceHook = function () { sound.clack(); };
 
   if (reduce) {
     if (root.classList.contains('is-static')) {
