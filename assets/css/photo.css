@@ -504,12 +504,7 @@ body.is-lb .toon-stage{opacity:0;}
   color:var(--amber-2);font-size:9.5px;letter-spacing:.08em;white-space:nowrap;
   opacity:0;transform:translateY(3px);
 }
-.toon-stage[data-scene] .toon-say{animation:sayIn 2.4s ease-in-out;}
-@keyframes sayIn{
-  0%{opacity:0;transform:translateY(3px) scale(.94);}
-  12%,78%{opacity:1;transform:translateY(0) scale(1);}
-  100%{opacity:0;transform:translateY(-3px) scale(.98);}
-}
+.toon-stage[data-scene] .toon-say{opacity:1;transform:none;}
 .toon-stage[data-scene="1"] .toon-say::after{content:"咔咔！";}
 .toon-stage[data-scene="2"] .toon-say::after{content:"呀！";}
 .toon-stage[data-scene="3"] .toon-say::after{content:"别追啦！";}
