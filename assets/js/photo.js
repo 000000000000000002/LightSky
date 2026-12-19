@@ -141,10 +141,7 @@
       numEl.classList.remove('is-flip');
       void numEl.offsetWidth;
       numEl.classList.add('is-flip');
-      if (n > 0 && prev > 0) {
-        catLook(n > prev ? 1 : -1);
-        flash();
-      }
+      if (n > 0 && prev > 0) flash();
     }
 
     function drawWarp(ts, frame, dev) {
@@ -310,7 +307,7 @@
     /* 胶片格导航 */
     ticks.forEach(function (t) {
       t.addEventListener('click', function () {
-        stopAuto();
+        exitPlayback();
         const i = Number(t.dataset.jump);
         const target = frames[i].__center;
         const p = (target - ctx.pathA) / (ctx.pathB - ctx.pathA);
@@ -330,6 +327,27 @@
     const playBtn = $('#playBtn');
     const playTxt = $('#playTxt');
     let autoOn = false, autoDone = false, autoIdx = -1, autoTimer = null, autoRaf = 0;
+
+    /* 放映背景：当前照片的低清放大 + CSS 虚化（两层交叉淡入） */
+    const bgBox = $('#stageBg');
+    const bgLayers = [$('#stageBgA'), $('#stageBgB')];
+    let bgCur = 0, bgIndex = -1;
+
+    function bgShow(i) {
+      if (!bgBox || !bgLayers[0] || !bgLayers[1] || i === bgIndex) return;
+      bgIndex = i;
+      const next = bgLayers[1 - bgCur];
+      next.style.backgroundImage = 'url("assets/img/' + PHOTOS[i].base + '-240.jpg")';
+      next.classList.add('is-on');
+      bgLayers[bgCur].classList.remove('is-on');
+      bgCur = 1 - bgCur;
+      bgBox.classList.add('is-on');
+    }
+
+    function bgHide() {
+      bgIndex = -1;
+      if (bgBox) bgBox.classList.remove('is-on');
+    }
 
     const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -392,6 +410,7 @@
         return;
       }
       autoIdx = i;
+      bgShow(i);
       tweenTo(i, function () {
         if (!autoOn) return;
         autoTimer = setTimeout(function () {
@@ -407,6 +426,7 @@
       autoDone = false;
       autoIdx = i;
       syncPlayUI();
+      bgShow(i);
       stepTo(i);
     }
 
@@ -422,15 +442,19 @@
     if (startBtn) startBtn.addEventListener('click', togglePlay);
     if (playBtn) playBtn.addEventListener('click', togglePlay);
 
-    /* 用户一动手就让出控制权：暂停在当前格 */
-    window.addEventListener('wheel', function () { stopAuto(); }, { passive: true });
+    /* 用户一动手就让出控制权：暂停在当前格并退出虚化背景 */
+    function exitPlayback() {
+      stopAuto();
+      bgHide();
+    }
+    window.addEventListener('wheel', function () { exitPlayback(); }, { passive: true });
     window.addEventListener('touchstart', function (e) {
       if (e.target && e.target.closest && e.target.closest('.hud, .rail')) return;
-      stopAuto();
+      exitPlayback();
     }, { passive: true });
     window.addEventListener('keydown', function (e) {
       if (['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' '].indexOf(e.key) < 0) return;
-      stopAuto();
+      exitPlayback();
     });
 
     /* 顶部/末尾的胶片格被点到也不会误触 */
@@ -504,6 +528,7 @@
       play: togglePlay,
       playing: function () { return autoOn; },
       autoIndex: function () { return autoIdx; },
+      bg: function () { return { on: !!bgBox && bgBox.classList.contains('is-on'), idx: bgIndex }; },
       state: function () {
         return {
           progress: progress(),
@@ -978,142 +1003,50 @@
     };
   }
 
-  /* ---------------- 小猫 ---------------- */
-  let catLook = function () {};
+  /* ---------------- 双角色小剧场（8 种动作循环） ---------------- */
   let dragMoved = false;
-  const cat = createCat();
-  catLook = cat.look;
+  const theater = createTheater();
 
-  function createCat() {
-    const el = $('#cat');
-    if (!el) return { tap() {}, look() {}, state() { return {}; } };
-    const bubble = $('#catBubble');
-    const heartsBox = $('#catHearts');
-    const MSGS = ['喵~', '喵呜！', '咕噜咕噜', '再摸一下嘛', '一起看完这卷吧'];
-    let taps = 0;
-    let tapTimer = null;
-    let speakTimer = null;
-    let longTimer = null;
-    let lookTimer = null;
-    let pressing = false;
-    let petted = false;
-    let sleeping = false;
-    let sleepTimer = null;
+  function createTheater() {
+    const stage = $('#toonStage');
+    if (!stage) {
+      return { start: function () {}, stop: function () {}, scene: function () { return 0; } };
+    }
+    const DUR = [2600, 2400, 3200, 3000, 3000, 2600, 3200, 2800];
+    let i = 0, timer = null, running = false;
 
-    function scheduleSleep() {
-      clearTimeout(sleepTimer);
-      sleepTimer = setTimeout(function () {
-        if (el.classList.contains('is-pet')) return;
-        sleeping = true;
-        el.classList.add('is-sleep');
-      }, 22000);
+    function tick() {
+      stage.setAttribute('data-scene', String(i + 1));
+      timer = setTimeout(function () {
+        i = (i + 1) % DUR.length;
+        tick();
+      }, DUR[i]);
     }
 
-    function wake() {
-      if (sleeping) { sleeping = false; el.classList.remove('is-sleep'); }
-      scheduleSleep();
+    function start() {
+      if (reduce || running) return;
+      running = true;
+      i = 0;
+      tick();
     }
 
-    function say(text, ms) {
-      bubble.textContent = text;
-      el.classList.add('is-talking');
-      clearTimeout(speakTimer);
-      speakTimer = setTimeout(function () { el.classList.remove('is-talking'); }, ms || 1600);
+    function stop() {
+      running = false;
+      if (timer) { clearTimeout(timer); timer = null; }
+      stage.removeAttribute('data-scene');
     }
 
-    function popHearts(n) {
-      if (reduce) return;
-      for (let i = 0; i < n; i++) {
-        const h = document.createElement('i');
-        h.textContent = '♥';
-        h.style.setProperty('--hx', Math.round(Math.random() * 54 - 27) + 'px');
-        h.style.setProperty('--hd', (0.9 + Math.random() * 0.5).toFixed(2) + 's');
-        h.style.left = 'calc(50% + ' + Math.round(Math.random() * 16 - 8) + 'px)';
-        heartsBox.appendChild(h);
-        setTimeout(function () { h.remove(); }, 1500);
-      }
-    }
-
-    function look(dir) {
-      if (reduce) return;
-      el.style.setProperty('--look', (dir * 5).toFixed(1) + 'px');
-      clearTimeout(lookTimer);
-      lookTimer = setTimeout(function () { el.style.setProperty('--look', '0px'); }, 1100);
-    }
-
-    function tap() {
-      wake();
-      taps++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(function () { taps = 0; }, 1600);
-      if (!reduce) {
-        el.classList.remove('is-jump');
-        void el.offsetWidth;
-        el.classList.add('is-jump');
-        setTimeout(function () { el.classList.remove('is-jump'); }, 700);
-      }
-      if (taps === 1) say(MSGS[0]);
-      else if (taps === 2) say(MSGS[1]);
-      else if (taps === 3) say(MSGS[2] + '…');
-      else if (taps === 4) say(MSGS[3]);
-      else say(MSGS[4] + ' ×' + taps);
-      popHearts(Math.min(1 + taps, 4));
-    }
-
-    el.addEventListener('click', function () {
-      if (petted) { petted = false; return; }
-      tap();
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop();
+      else start();
     });
 
-    el.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); }
-    });
-
-    el.addEventListener('pointerdown', function (e) {
-      pressing = true;
-      if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (err) {} }
-      clearTimeout(longTimer);
-      longTimer = setTimeout(function () {
-        if (!pressing) return;
-        petted = true;
-        wake();
-        el.classList.add('is-pet');
-        say('呼噜呼噜…', 2200);
-        popHearts(3);
-      }, 520);
-    });
-
-    function endPress() {
-      pressing = false;
-      clearTimeout(longTimer);
-      if (el.classList.contains('is-pet')) {
-        setTimeout(function () { el.classList.remove('is-pet'); }, 420);
-      }
-    }
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
-      el.addEventListener(t, endPress);
-    });
-
-    let scrollRaf = null;
-    function onScroll() {
-      if (scrollRaf) return;
-      scrollRaf = requestAnimationFrame(function () {
-        scrollRaf = null;
-        if (!reduce) {
-          const py = Math.max(-8, Math.min(6, -window.scrollY * 0.018));
-          el.style.setProperty('--py', py.toFixed(2) + 'px');
-        }
-      });
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    scheduleSleep();
-
+    start();
     return {
-      tap: tap,
-      look: look,
-      state: function () {
-        return { taps: taps, sleeping: sleeping, pet: el.classList.contains('is-pet') };
-      }
+      start: start,
+      stop: stop,
+      scene: function () { return i + 1; },
+      total: DUR.length
     };
   }
 
@@ -1169,7 +1102,7 @@
   if (!reduce) requestAnimationFrame(tick);
 
   /* 调试与自动化接口 */
-  window.__cat = cat;
+  window.__toon = theater;
   window.__photoWall = lb;
   window.__reel = {
     state: reel.state,
@@ -1178,7 +1111,8 @@
     measure: reel.measure,
     play: reel.play,
     playing: reel.playing,
-    autoIndex: reel.autoIndex
+    autoIndex: reel.autoIndex,
+    bg: reel.bg
   };
   window.__sound = sound;
 })();

@@ -62,6 +62,30 @@ a{color:inherit;text-decoration:none;}
 /* ===== 胶片舞台 ===== */
 .reel{position:relative;height:360vh;}
 .stage{
+.stage-bg{
+  position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  opacity:0;transition:opacity .9s ease;
+}
+.stage-bg.is-on{opacity:1;}
+.stage-bg__l{
+  position:absolute;inset:-9%;display:block;
+  background-position:center;background-size:cover;
+  filter:blur(10px) saturate(.95) brightness(.5);
+  transform:scale(1.04);
+  opacity:0;transition:opacity .9s ease;
+}
+.stage-bg__l.is-on{opacity:1;}
+.stage-bg__veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(120% 92% at 50% 48%,rgba(8,5,4,.1),rgba(8,5,4,.58) 80%),
+    linear-gradient(180deg,rgba(8,5,4,.46),rgba(8,5,4,.12) 32%,rgba(8,5,4,.5));
+}
+html.is-2d .stage-bg__l{filter:blur(7px) saturate(.9) brightness(.5);}
+@media (prefers-reduced-motion:reduce){
+  .stage-bg,.stage-bg__l{transition:none;}
+}
+
   position:sticky;top:0;
   height:100vh;
   height:100svh;
@@ -156,12 +180,18 @@ a{color:inherit;text-decoration:none;}
 }
 .lead__go:hover{transform:translateY(-2px);border-color:rgba(255,179,92,.7);box-shadow:0 18px 44px rgba(180,80,30,.3);}
 .lead__cast{
-  display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;
   margin:14px 0 0;font-family:var(--mono);
-  font-size:9px;letter-spacing:.18em;color:rgba(243,230,214,.44);
+  font-size:9px;letter-spacing:.18em;color:rgba(255,217,163,.9);
 }
-.lead__cast i{font-style:normal;color:rgba(255,179,92,.62);margin-right:2px;}
-.lead__cast b{font-weight:500;color:var(--amber-2);letter-spacing:.1em;}
+.tail__cast{
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;
+  margin:12px 0 0;font-family:var(--mono);
+  font-size:9px;letter-spacing:.18em;color:rgba(243,230,214,.52);
+}
+.cast__who{display:inline-flex;align-items:center;gap:6px;}
+.cast__ico{display:block;width:20px;height:20px;flex:0 0 auto;overflow:visible;}
+.cast__and{color:rgba(255,179,92,.55);letter-spacing:.08em;}
 .lead__mark{
   position:absolute;top:calc(-1 * var(--band) + 4px);right:2px;
   font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:rgba(255,214,170,.5);
@@ -272,12 +302,6 @@ a{color:inherit;text-decoration:none;}
   font-size:clamp(26px,3.2vw,42px);line-height:1.5;letter-spacing:.04em;color:var(--cream);
 }
 .tail__s{margin:16px 0 0;font-size:12px;line-height:2;letter-spacing:.08em;color:var(--dim);}
-.tail__cast{
-  margin:12px 0 0;font-family:var(--mono);
-  font-size:9px;letter-spacing:.18em;color:rgba(243,230,214,.4);
-}
-.tail__cast i{font-style:normal;color:rgba(255,179,92,.62);}
-.tail__cast span{color:rgba(243,230,214,.24);margin:0 3px;}
 .tail__go{
   display:inline-block;margin-top:22px;
   font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--amber-2);
@@ -453,88 +477,108 @@ a{color:inherit;text-decoration:none;}
 .hud-foot__tc{color:rgba(243,230,214,.26);}
 
 /* ===== 小猫 ===== */
-.cat-dock{
-  position:absolute;right:clamp(14px,5vw,72px);bottom:calc(env(safe-area-inset-bottom) + 8px);
-  z-index:12;display:flex;align-items:flex-end;
+.toon-dock{
+  position:absolute;right:clamp(14px,5vw,72px);bottom:calc(env(safe-area-inset-bottom) + 6px);
+  z-index:12;display:flex;align-items:flex-end;pointer-events:none;
 }
-.cat{
-  --py:0px;--look:0px;
-  position:relative;width:clamp(62px,8vw,82px);height:clamp(62px,8vw,82px);
-  transform:translate3d(0,var(--py),0);
+.toon-stage{
+  position:relative;display:flex;align-items:flex-end;gap:3px;
+  height:clamp(50px,13.6vw,66px);
+  filter:drop-shadow(0 12px 20px rgba(0,0,0,.62)) drop-shadow(0 0 10px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,150,70,.12));
   transition:opacity .34s ease;
-  cursor:pointer;-webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;
-  -webkit-user-select:none;user-select:none;
-  filter:drop-shadow(0 14px 26px rgba(0,0,0,.66)) drop-shadow(0 0 22px rgba(255,150,70,.14));
 }
-body.is-lb .cat{opacity:0;pointer-events:none;}
-.cat__body{
-  display:block;width:100%;height:100%;
-  animation:catFloat 4.6s ease-in-out infinite;
-  transform-origin:50% 100%;
-}
-.cat__svg{display:block;width:100%;height:100%;overflow:visible;}
-@keyframes catFloat{0%,100%{transform:translateY(0) rotate(-.6deg);}50%{transform:translateY(-3px) rotate(.6deg);}}
+body.is-lb .toon-stage{opacity:0;}
+.toon{display:block;height:100%;width:auto;overflow:visible;}
+.crab-root{transform-origin:50% 92%;animation:toonBob 3.8s ease-in-out infinite;}
+.kid-root{transform-origin:50% 94%;animation:toonBob 4.4s ease-in-out infinite .5s;}
+@keyframes toonBob{0%,100%{transform:translateY(0) rotate(-.6deg);}50%{transform:translateY(-1.4px) rotate(.6deg);}}
+.claw-l,.claw-r,.kid-head,.kid-hand{transform-box:fill-box;}
+.claw-l{transform-origin:88% 55%;}
+.claw-r{transform-origin:12% 55%;}
+.kid-head{transform-origin:50% 88%;}
+.kid-hand{transform-origin:50% 50%;opacity:0;}
+.toon-prop{position:absolute;opacity:0;pointer-events:none;}
+.prop-spark{left:46%;top:44%;width:6px;height:6px;border-radius:50%;background:#ffe6b8;box-shadow:0 0 10px 3px rgba(255,214,150,.85);}
+.prop-flower{left:9%;top:1%;width:13px;height:13px;}
+.prop-heart{left:50%;top:-8px;width:15px;height:15px;margin-left:-7px;}
+.prop-zzz{right:1%;top:1%;font-family:var(--mono);font-size:9px;letter-spacing:1px;color:rgba(255,224,174,.9);}
 
-.cat__bubble{
-  position:absolute;left:50%;bottom:calc(100% + 2px);
-  transform:translate(-50%,7px) scale(.94);
-  padding:5px 10px;border-radius:12px;
-  border:1px solid rgba(255,196,107,.32);background:rgba(20,13,9,.95);
-  color:var(--amber-2);font-size:11px;white-space:nowrap;
-  box-shadow:0 8px 22px rgba(0,0,0,.55);
-  opacity:0;pointer-events:none;
-  transition:opacity .18s ease,transform .28s var(--ease);
-}
-.cat.is-talking .cat__bubble{opacity:1;transform:translate(-50%,0) scale(1);}
+/* 1 夹钳子 */
+[data-scene="1"] .claw-l{animation:snapL .55s ease-in-out 3;}
+[data-scene="1"] .claw-r{animation:snapR .55s ease-in-out 3;}
+[data-scene="1"] .kid-head{animation:tiltWatch 2.4s ease-in-out;}
+@keyframes snapL{0%,100%{transform:rotate(0);}40%{transform:rotate(-16deg) translateX(-.6px);}}
+@keyframes snapR{0%,100%{transform:rotate(0);}40%{transform:rotate(16deg) translateX(.6px);}}
+@keyframes tiltWatch{0%,100%{transform:rotate(0);}45%{transform:rotate(5deg);}70%{transform:rotate(2deg);}}
 
-.cat__hearts{position:absolute;inset:0;pointer-events:none;overflow:visible;}
-.cat__hearts i{
-  position:absolute;left:50%;bottom:74%;font-style:normal;font-size:12px;
-  color:#ff9b8a;text-shadow:0 0 10px rgba(255,120,100,.7);
-  animation:heartFloat var(--hd,1.2s) ease-out forwards;
-}
-.cat__zzz{
-  position:absolute;right:-4px;top:-8px;font-size:10px;letter-spacing:1px;
-  color:rgba(255,224,174,.85);opacity:0;transition:opacity .4s ease;
-}
-.cat.is-sleep .cat__zzz{opacity:1;animation:zzz 2.6s ease-in-out infinite;}
+/* 2 被吓到捂脸 */
+[data-scene="2"] .kid-root{animation:fearHop 2.2s cubic-bezier(.25,.8,.3,1);}
+[data-scene="2"] .kid-hand{animation:coverFace 2.2s ease;}
+[data-scene="2"] .crab-root{animation:startle 2.2s ease;}
+[data-scene="2"] .claw-l{animation:raiseL 2.2s ease;}
+[data-scene="2"] .claw-r{animation:raiseR 2.2s ease;}
+@keyframes fearHop{0%,100%{transform:translate(0,0) rotate(0);}12%{transform:translate(-1px,-5px) rotate(-5deg);}32%{transform:translate(0,0) rotate(0);}52%{transform:rotate(2deg);}}
+@keyframes coverFace{0%,8%{opacity:0;transform:translateY(2.6px) scale(.9);}22%,78%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(1px) scale(.95);}}
+@keyframes startle{0%,100%{transform:translateY(0) scale(1);}15%{transform:translateY(-4px) scale(1.05);}35%{transform:translateY(0) scale(1);}}
+@keyframes raiseL{0%,100%{transform:rotate(0);}20%,70%{transform:rotate(-26deg);}}
+@keyframes raiseR{0%,100%{transform:rotate(0);}20%,70%{transform:rotate(26deg);}}
 
-.cat__head{transform:translateX(var(--look,0px));transition:transform .5s var(--ease);}
-.cat__tail{transform-box:fill-box;transform-origin:88% 92%;animation:catTail 3.4s ease-in-out infinite;}
-.cat__torso{transform-box:fill-box;transform-origin:50% 100%;animation:catBreath 3.8s ease-in-out infinite;}
-.cat__eyes{transform-box:fill-box;transform-origin:50% 50%;animation:catBlink 5.4s infinite;}
-.cat__ear--l{transform-box:fill-box;transform-origin:82% 88%;animation:catEarL 8.2s ease-in-out infinite;}
-.cat__ear--r{transform-box:fill-box;transform-origin:18% 88%;animation:catEarR 8.2s ease-in-out infinite .35s;}
-.cat__closed{display:none;}
-.cat.is-pet .cat__eyes,.cat.is-sleep .cat__eyes{display:none;}
-.cat.is-pet .cat__closed,.cat.is-sleep .cat__closed{display:block;}
-.cat.is-pet .cat__svg{animation:catPurr .36s ease-in-out infinite;}
-.cat.is-pet .cat__tail{animation-duration:1.1s;}
-.cat.is-jump .cat__svg{animation:catJump .66s cubic-bezier(.2,.8,.3,1);}
-.cat.is-jump .cat__body{animation:none;}
-.cat.is-sleep .cat__torso{animation-duration:5.4s;}
-.cat.is-sleep .cat__body{animation-duration:6.4s;}
+/* 3 追着打，抱头逃跑 */
+[data-scene="3"] .crab-root{animation:runAway 3s cubic-bezier(.4,0,.4,1);}
+[data-scene="3"] .kid-root{animation:chase 3s cubic-bezier(.4,0,.4,1);}
+[data-scene="3"] .kid-hand--l{animation:pat 1.5s ease-in-out 2;}
+[data-scene="3"] .claw-l{animation:guardL 3s ease;}
+[data-scene="3"] .claw-r{animation:guardR 3s ease;}
+@keyframes runAway{0%,100%{transform:translateX(0);}12%{transform:translateX(-6px) translateY(-2px);}28%{transform:translateX(3px);}44%{transform:translateX(-5px) translateY(-2px);}62%{transform:translateX(2px);}78%{transform:translateX(-4px);}}
+@keyframes chase{0%,100%{transform:translateX(0) rotate(0);}12%{transform:translateX(4px) rotate(6deg);}30%{transform:translateX(-1px) rotate(2deg);}50%{transform:translateX(5px) rotate(7deg);}70%{transform:translateX(0) rotate(3deg);}}
+@keyframes pat{0%,100%{opacity:0;transform:translate(0,2px);}40%,70%{opacity:1;transform:translate(-5px,-4px) rotate(-16deg);}}
+@keyframes guardL{0%,100%{transform:rotate(0);}25%,75%{transform:rotate(-38deg);}}
+@keyframes guardR{0%,100%{transform:rotate(0);}25%,75%{transform:rotate(38deg);}}
 
-@keyframes catTail{0%,100%{transform:rotate(-6deg);}50%{transform:rotate(9deg);}}
-@keyframes catBreath{0%,100%{transform:scale(1);}50%{transform:scale(1.022);}}
-@keyframes catBlink{0%,90%,96%,100%{transform:scaleY(1);}93%{transform:scaleY(.1);}}
-@keyframes catEarL{0%,86%,100%{transform:rotate(0deg);}89%{transform:rotate(-9deg);}92%{transform:rotate(3deg);}}
-@keyframes catEarR{0%,86%,100%{transform:rotate(0deg);}89%{transform:rotate(8deg);}92%{transform:rotate(-3deg);}}
-@keyframes catJump{
-  0%{transform:translateY(0) scale(1,1);}
-  22%{transform:translateY(-6px) scale(.96,1.05);}
-  48%{transform:translateY(-16px) scale(1.04,.96);}
-  72%{transform:translateY(2px) scale(.98,1.02);}
-  100%{transform:translateY(0) scale(1,1);}
-}
-@keyframes catPurr{0%,100%{transform:translateX(-.6px) scale(1.01);}50%{transform:translateX(.6px) scale(1.025);}}
-@keyframes heartFloat{
-  0%{opacity:0;transform:translate(var(--hx,0px),4px) scale(.6);}
-  22%{opacity:1;}
-  100%{opacity:0;transform:translate(var(--hx,0px),-36px) scale(1.1);}
-}
-@keyframes zzz{0%,100%{opacity:.3;transform:translateY(0);}50%{opacity:1;transform:translateY(-4px);}}
+/* 4 递一颗小星光 */
+[data-scene="4"] .crab-root{animation:offer 3s ease-in-out;}
+[data-scene="4"] .kid-root{animation:receive 3s ease-in-out;}
+[data-scene="4"] .prop-spark{animation:sparkFly 3s ease-in-out;}
+@keyframes offer{0%,100%{transform:translateX(0);}30%,70%{transform:translateX(3px);}}
+@keyframes receive{0%,100%{transform:translateX(0);}35%,75%{transform:translateX(-2px);}}
+@keyframes sparkFly{0%,8%{opacity:0;transform:translate(0,2px) scale(.5);}22%,60%{opacity:1;transform:translate(0,0) scale(1);}85%{opacity:0;transform:translate(8px,-9px) scale(.8);}100%{opacity:0;}}
+
+/* 5 给她头上别一朵花 */
+[data-scene="5"] .kid-root{animation:reach 2.9s ease-in-out;}
+[data-scene="5"] .kid-hand--l{animation:placeFlower 2.9s ease-in-out;}
+[data-scene="5"] .prop-flower{animation:bloom 2.9s ease-in-out;}
+[data-scene="5"] .crab-root{animation:shy 2.9s ease-in-out;}
+@keyframes reach{0%,100%{transform:translateX(0) rotate(0);}30%,60%{transform:translateX(-3px) rotate(-4deg);}}
+@keyframes placeFlower{0%,15%{opacity:0;transform:translate(0,2px);}30%,55%{opacity:1;transform:translate(-7px,-4px);}70%,100%{opacity:0;transform:translate(-7px,-4px);}}
+@keyframes bloom{0%,42%{opacity:0;transform:scale(.3) translateY(3px);}55%,100%{opacity:1;transform:scale(1) translateY(0);}}
+@keyframes shy{0%,100%{transform:rotate(0);}50%{transform:rotate(3deg);}}
+
+/* 6 一起晃 */
+[data-scene="6"] .crab-root{animation:swayA 1.3s ease-in-out infinite;}
+[data-scene="6"] .kid-root{animation:swayB 1.3s ease-in-out infinite;}
+@keyframes swayA{0%,100%{transform:rotate(-3deg) translateY(0);}50%{transform:rotate(3deg) translateY(-1px);}}
+@keyframes swayB{0%,100%{transform:rotate(3deg) translateY(-1px);}50%{transform:rotate(-3deg) translateY(0);}}
+
+/* 7 靠着打盹 */
+[data-scene="7"] .kid-root{animation:leanSleep 3.2s ease-in-out;}
+[data-scene="7"] .prop-zzz{animation:zzzUp 3.2s ease-in-out;}
+[data-scene="7"] .crab-root{animation:breathe 2.2s ease-in-out infinite;}
+@keyframes leanSleep{0%,100%{transform:translate(0,0) rotate(0);}35%,75%{transform:translate(-4px,1px) rotate(-12deg);}}
+@keyframes zzzUp{0%,30%{opacity:0;transform:translateY(2px);}55%,100%{opacity:1;transform:translateY(-3px);}}
+@keyframes breathe{0%,100%{transform:scale(1);}50%{transform:scale(1.02);}}
+
+/* 8 一起比心 */
+[data-scene="8"] .crab-root{animation:cheerCrab 2.6s ease-in-out;}
+[data-scene="8"] .kid-root{animation:cheerKid 2.6s ease-in-out;}
+[data-scene="8"] .prop-heart{animation:heartPop 2.6s ease-in-out;}
+[data-scene="8"] .claw-l{animation:raiseL 2.6s ease;}
+[data-scene="8"] .claw-r{animation:raiseR 2.6s ease;}
+@keyframes cheerCrab{0%,100%{transform:translateY(0) rotate(0);}45%{transform:translateY(-3px) rotate(-4deg);}}
+@keyframes cheerKid{0%,100%{transform:translateY(0) rotate(0);}45%{transform:translateY(-3px) rotate(4deg);}}
+@keyframes heartPop{0%,25%{opacity:0;transform:scale(.4) translateY(3px);}45%,80%{opacity:1;transform:scale(1) translateY(0);}100%{opacity:0;transform:scale(.9) translateY(-6px);}}
+
+html.is-static .toon-stage *{animation:none !important;}
+html.is-static .toon-prop{opacity:0 !important;}
 
 /* ===== 接触印相（片尾） ===== */
 .coda{
@@ -688,7 +732,7 @@ body.is-lb .cat{opacity:0;pointer-events:none;}
   .lead__s{font-size:12px;line-height:1.95;}
   .hud__brand{font-size:9px;letter-spacing:.18em;}
   .hud__btn{height:32px;padding:0 10px;font-size:9.5px;letter-spacing:.08em;}
-  .cat{width:58px;height:58px;}
+  .toon-stage{height:clamp(48px,13.2vw,58px);}
 }
 
 /* 横屏手机 */
@@ -704,7 +748,7 @@ body.is-lb .cat{opacity:0;pointer-events:none;}
   .frame__d{display:none;}
   .hud{padding-top:calc(env(safe-area-inset-top) + 8px);}
   .hud-foot{bottom:calc(env(safe-area-inset-bottom) + 8px);}
-  .cat{width:52px;height:52px;}
+  .toon-stage{height:40px;}
   .gate{display:none;}
   .lb__stage{padding:calc(env(safe-area-inset-top) + 46px) 10px calc(env(safe-area-inset-bottom) + 74px);}
   .lb__img-wrap img{max-height:calc(100dvh - 124px);}
@@ -742,8 +786,6 @@ html.is-lite .frame img{
 }
 html.is-lite .frame__dev{opacity:calc((1 - var(--dev,1)) * .5);}
 html.is-lite .lb__backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(5,3,2,.95);}
-html.is-lite .cat__ear,
-html.is-lite .cat__whiskers{animation:none;}
 html.is-lite .leak i:nth-child(1){animation:none;}
 
 html.is-touch ::-webkit-scrollbar{width:0;height:0;}
@@ -804,8 +846,8 @@ html.is-static .tail__mark{display:none;}
 html.is-static .hud{position:static;padding:calc(env(safe-area-inset-top) + 14px) 16px 0;justify-content:center;gap:8px;}
 html.is-static .hud__mid,html.is-static .hud__brand{display:none;}
 html.is-static .hud-foot{position:static;justify-content:center;padding:18px 0 0;}
-html.is-static .cat-dock{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 10px);}
-html.is-static .cat{width:62px;height:62px;}
+html.is-static .toon-dock{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 10px);}
+html.is-static .toon-stage{height:58px;filter:none;}
 html.is-static .sheet__cell:hover{transform:none;}
 html.is-static .lb{transition:none;}
 html.is-static .lb__cap{opacity:1;transform:none;}
