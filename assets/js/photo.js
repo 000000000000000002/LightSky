@@ -74,10 +74,19 @@
     let burnTimer = null;
     const shutter = $('.shutter', stage);
 
+    let lastW = 0, lastH = 0;
     function measure() {
       if (reduce) return;
-      ctx.W = stage.clientWidth;
-      ctx.H = stage.clientHeight;
+      const W = stage.clientWidth;
+      const Hraw = stage.clientHeight;
+      /* 仅地址栏收放导致的高度微变：保持布局不动，避免滚动中画面跳动 */
+      const barOnly = lastW > 0 && W === lastW && Math.abs(Hraw - lastH) < 140;
+      ctx.W = W;
+      ctx.H = barOnly ? lastH : Hraw;
+      if (!barOnly) lastH = Hraw;
+      lastW = W;
+      /* 锁定舞台高度：地址栏收放时不再重排，避免画面上下跳 */
+      if (!barOnly) stage.style.height = ctx.H + 'px';
       ctx.fw = frames[0].offsetWidth || 1;
 
       const leadC = lead.offsetLeft + lead.offsetWidth / 2;
@@ -92,8 +101,10 @@
       const travel = Math.max(1, ctx.pathB - ctx.pathA);
       const pace = isTouch ? 0.92 : 1.02;
       ctx.reelTop = reel.offsetTop;
-      reel.style.height = (ctx.H + travel / pace) + 'px';
-      ctx.maxScroll = Math.max(1, reel.offsetHeight - ctx.H);
+      if (!barOnly) {
+        reel.style.height = (ctx.H + travel / pace) + 'px';
+        ctx.maxScroll = Math.max(1, reel.offsetHeight - ctx.H);
+      }
 
       sync(0, true);
     }
@@ -332,6 +343,44 @@
         }
       });
     });
+
+    /* 手机：横向拖拽 = 拖胶片（同时挡掉浏览器横向手势） */
+    (function enableDrag() {
+      const vp = $('#viewport');
+      if (!vp) return;
+      let st = null;
+      vp.addEventListener('pointerdown', function (e) {
+        if (document.body.classList.contains('is-lb')) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        st = { id: e.pointerId, x: e.clientX, y: e.clientY, sy: window.scrollY, on: false };
+      }, { passive: true });
+      vp.addEventListener('pointermove', function (e) {
+        if (!st || e.pointerId !== st.id) return;
+        const dx = e.clientX - st.x, dy = e.clientY - st.y;
+        if (!st.on) {
+          if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+            st.on = true;
+            dragMoved = true;
+            try { vp.setPointerCapture(e.pointerId); } catch (err) {}
+          } else if (Math.abs(dy) > 14) {
+            st = null;
+            return;
+          }
+        }
+        if (st.on) {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          window.scrollTo(0, clamp(st.sy - dx * 1.15, 0, max));
+        }
+      }, { passive: true });
+      function end(e) {
+        if (!st || e.pointerId !== st.id) return;
+        st = null;
+        setTimeout(function () { dragMoved = false; }, 480);
+      }
+      ['pointerup', 'pointercancel'].forEach(function (t) {
+        vp.addEventListener(t, end, { passive: true });
+      });
+    })();
 
     function degrade() {
       ctx.lite = true;
@@ -695,6 +744,7 @@
     $('.lb__backdrop').addEventListener('click', close);
 
     document.addEventListener('click', function (e) {
+      if (dragMoved) { dragMoved = false; return; }
       if (e.target.closest('.lb')) return;
       const el = e.target.closest('.frame, .sheet__cell');
       if (!el || !el.dataset.index) return;
@@ -720,6 +770,7 @@
   /* ---------------- 小猫 ---------------- */
   let catLook = function () {};
   let advanceHook = function () {};
+  let dragMoved = false;
   const cat = createCat();
   catLook = cat.look;
 

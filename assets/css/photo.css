@@ -21,7 +21,9 @@
 }
 
 *{box-sizing:border-box;}
-html{color-scheme:dark;scroll-behavior:auto;overflow-x:clip;}
+html{color-scheme:dark;scroll-behavior:auto;overflow-x:clip;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  overscroll-behavior-x:none;overscroll-behavior-y:contain;}
 html,body{margin:0;}
 body{overflow-x:clip;}
 body{
@@ -61,7 +63,9 @@ a{color:inherit;text-decoration:none;}
 .reel{position:relative;height:360vh;}
 .stage{
   position:sticky;top:0;
-  height:100dvh;overflow:hidden;
+  height:100vh;
+  height:100svh;
+  overflow:hidden;
   isolation:isolate;
   background:
     radial-gradient(48% 32% at 50% 50%,rgba(255,170,96,.16),rgba(255,140,70,.05) 52%,rgba(0,0,0,0) 72%);
@@ -88,6 +92,7 @@ a{color:inherit;text-decoration:none;}
   position:absolute;inset:0;z-index:1;
   display:flex;align-items:center;
   overflow:hidden;
+  touch-action:pan-y;
 }
 
 .strip{
@@ -171,6 +176,7 @@ a{color:inherit;text-decoration:none;}
   opacity:var(--fo,1);
   will-change:transform,opacity;
   -webkit-tap-highlight-color:transparent;
+  touch-action:pan-y;
 }
 .frame__mark{
   position:absolute;left:3px;top:calc(-1 * var(--band) + 4px);
@@ -359,7 +365,7 @@ a{color:inherit;text-decoration:none;}
 }
 
 /* 计数翻页 */
-.hud-foot__n{display:inline-flex;align-items:baseline;overflow:hidden;height:1.15em;}
+.hud-foot__n{display:inline-flex;align-items:baseline;overflow:hidden;height:20px;line-height:1;}
 .hud-foot__n b{display:inline-block;}
 .hud-foot__n.is-flip b{animation:numFlip .42s cubic-bezier(.25,.8,.3,1);}
 @keyframes numFlip{
@@ -605,7 +611,7 @@ body.is-lb .cat{opacity:0;pointer-events:none;}
 .lb__img-wrap picture{display:block;line-height:0;max-width:100%;max-height:100%;}
 .lb__img-wrap img{
   display:block;width:auto;height:auto;
-  max-width:min(94vw,1240px);max-height:calc(100dvh - 240px);
+  max-width:min(94vw,1240px);max-height:calc(100vh - 240px);max-height:calc(100svh - 240px);
   border-radius:3px;
   box-shadow:0 34px 96px rgba(0,0,0,.8),0 0 0 1px rgba(255,226,190,.14),0 0 70px rgba(255,150,80,.12);
   background:#0c0806;
@@ -722,7 +728,7 @@ body.is-lb .cat{opacity:0;pointer-events:none;}
   .lb__nav:hover{color:var(--ink);border-color:rgba(255,179,92,.5);background:rgba(38,24,16,.88);}
   .lb__nav--prev{left:clamp(16px,4vw,56px);}
   .lb__nav--next{right:clamp(16px,4vw,56px);}
-  .lb__img-wrap img{max-height:calc(100dvh - 250px);}
+  .lb__img-wrap img{max-height:calc(100vh - 250px);max-height:calc(100svh - 250px);}
 }
 
 /* ===== 低端机 / 触屏降级 ===== */
@@ -750,6 +756,7 @@ html.is-touch .beam{animation:none;}
 html.is-touch .leak{mix-blend-mode:normal;opacity:.6;}
 html.is-touch .frame__dev{mix-blend-mode:normal;opacity:calc((1 - var(--dev,1)) * .5);}
 html.is-touch .hud__btn{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(22,13,8,.8);}
+html.is-touch .lb__backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(5,3,2,.96);}
 
 /* 掉帧自动降级：关闭液化与景深模糊，保留显影与手势 */
 html.is-2d .frame img{filter:saturate(calc(.4 + .6 * var(--dev,1))) brightness(calc(.5 + .5 * var(--dev,1)));}
