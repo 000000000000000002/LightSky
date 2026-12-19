@@ -143,7 +143,6 @@
       numEl.classList.add('is-flip');
       if (n > 0 && prev > 0) {
         catLook(n > prev ? 1 : -1);
-        advanceHook(n > prev ? 1 : -1);
         flash();
       }
     }
@@ -311,6 +310,7 @@
     /* 胶片格导航 */
     ticks.forEach(function (t) {
       t.addEventListener('click', function () {
+        stopAuto();
         const i = Number(t.dataset.jump);
         const target = frames[i].__center;
         const p = (target - ctx.pathA) / (ctx.pathB - ctx.pathA);
@@ -321,15 +321,117 @@
       });
     });
 
-    /* 片头按钮 */
-    const go = $('#startBtn');
-    if (go) {
-      go.addEventListener('click', function () {
-        const target = frames[1].__center;
-        const p = (target - ctx.pathA) / (ctx.pathB - ctx.pathA);
-        window.scrollTo({ top: ctx.reelTop + p * ctx.maxScroll, behavior: reduce ? 'auto' : 'smooth' });
+    /* ---------------- 自动放映：逐格过片，首格先停住 ---------------- */
+    const FIRST_HOLD = 3200;   /* 第一格读图停留（毫秒） */
+    const DWELL = 2600;        /* 其余每格停留 */
+    const MOVE = 1500;         /* 过片时长，缓入缓出 */
+    const startBtn = $('#startBtn');
+    const startTxt = $('#startTxt');
+    const playBtn = $('#playBtn');
+    const playTxt = $('#playTxt');
+    let autoOn = false, autoDone = false, autoIdx = -1, autoTimer = null, autoRaf = 0;
+
+    const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    function scrollTopFor(i) {
+      const p = (frames[i].__center - ctx.pathA) / Math.max(1, ctx.pathB - ctx.pathA);
+      return ctx.reelTop + clamp(p, 0, 1) * ctx.maxScroll;
+    }
+
+    function nearestFrame() {
+      let best = 0, bd = Infinity;
+      for (let i = 0; i < frames.length; i++) {
+        const d = Math.abs(frames[i].__center - ctx.pos);
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    }
+
+    function syncPlayUI() {
+      if (playBtn) {
+        playBtn.hidden = autoIdx < 0;
+        playBtn.classList.toggle('is-on', autoOn);
+        playBtn.setAttribute('aria-pressed', autoOn ? 'true' : 'false');
+      }
+      const label = autoOn ? '暂停放映' : autoDone ? '重新放映' : '继续放映';
+      if (playTxt) playTxt.textContent = label;
+      if (startTxt) startTxt.textContent = autoOn ? '暂停放映' : autoDone ? '重新放映' : '开始放映';
+    }
+
+    function stopAuto() {
+      if (!autoOn) return;
+      autoOn = false;
+      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+      if (autoRaf) { cancelAnimationFrame(autoRaf); autoRaf = 0; }
+      syncPlayUI();
+    }
+
+    function tweenTo(i, done) {
+      const from = window.scrollY;
+      const to = scrollTopFor(i);
+      const d = to - from;
+      if (Math.abs(d) < 2) { done(); return; }
+      const t0 = performance.now();
+      function step(now) {
+        if (!autoOn) return;
+        const k = clamp((now - t0) / MOVE, 0, 1);
+        window.scrollTo(0, from + d * easeInOut(k));
+        if (k < 1) autoRaf = requestAnimationFrame(step);
+        else { autoRaf = 0; done(); }
+      }
+      autoRaf = requestAnimationFrame(step);
+    }
+
+    function stepTo(i) {
+      if (!autoOn) return;
+      if (i >= frames.length) {
+        autoOn = false;
+        autoDone = true;
+        autoIdx = frames.length - 1;
+        syncPlayUI();
+        return;
+      }
+      autoIdx = i;
+      tweenTo(i, function () {
+        if (!autoOn) return;
+        autoTimer = setTimeout(function () {
+          if (!autoOn) return;
+          stepTo(i + 1);
+        }, i === 0 ? FIRST_HOLD : DWELL);
       });
     }
+
+    function playFrom(i) {
+      if (autoOn || reduce) return;
+      autoOn = true;
+      autoDone = false;
+      autoIdx = i;
+      syncPlayUI();
+      stepTo(i);
+    }
+
+    function togglePlay() {
+      if (reduce) {
+        if (frames[0]) frames[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+      }
+      if (autoOn) { stopAuto(); return; }
+      playFrom(autoDone ? 0 : nearestFrame());
+    }
+
+    if (startBtn) startBtn.addEventListener('click', togglePlay);
+    if (playBtn) playBtn.addEventListener('click', togglePlay);
+
+    /* 用户一动手就让出控制权：暂停在当前格 */
+    window.addEventListener('wheel', function () { stopAuto(); }, { passive: true });
+    window.addEventListener('touchstart', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.hud, .rail')) return;
+      stopAuto();
+    }, { passive: true });
+    window.addEventListener('keydown', function (e) {
+      if (['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' '].indexOf(e.key) < 0) return;
+      stopAuto();
+    });
 
     /* 顶部/末尾的胶片格被点到也不会误触 */
     frames.forEach(function (f) {
@@ -399,6 +501,9 @@
       measure: measure,
       degrade: degrade,
       mode: function () { return ctx.lite ? '2d' : 'film'; },
+      play: togglePlay,
+      playing: function () { return autoOn; },
+      autoIndex: function () { return autoIdx; },
       state: function () {
         return {
           progress: progress(),
@@ -413,114 +518,220 @@
     };
   }
 
-  /* ---------------- 放映声（WebAudio 合成，默认关） ---------------- */
+  /* ---------------- 背景音乐（WebAudio 实时合成，默认关） ---------------- */
   function createSound() {
     const btn = $('#soundBtn');
     const txt = $('#soundTxt');
-    if (!btn) return { toggle: function () {}, clack: function () {}, isOn: function () { return false; } };
-    let ctx = null, master = null, noiseGain = null, on = false, nodes = [], clickBuf = null;
+    if (!btn) return { toggle: function () {}, isOn: function () { return false; } };
+
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const LEVEL = 0.5;
+    const BPM = 66;
+    const STEP = 60 / BPM / 2;          /* 八分音符 */
+    const BAR = STEP * 8;
+    /* D 大调五声：D E F# A B；四小节和弦循环（原创进行，非游戏原曲） */
+    const CHORDS = [
+      [50, 57, 62, 64, 69],   /* D  add9 */
+      [47, 54, 57, 62, 66],   /* Bm7     */
+      [43, 50, 55, 57, 62],   /* Gmaj9   */
+      [45, 52, 57, 59, 64]    /* Asus2   */
+    ];
+
+    let ctx = null, master = null, dry = null, wet = null, padBus = null;
+    let built = false, on = false, timer = null, nextTime = 0, step = 0, bar = 0;
+    let padVoices = [];
+
+    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    const lowCpu = () => root.classList.contains('is-lite') || root.classList.contains('is-2d');
 
     function build() {
-      const AC = window.AudioContext || window.webkitAudioContext;
       ctx = new AC();
       master = ctx.createGain();
       master.gain.value = 0;
-      master.connect(ctx.destination);
-
-      /* 片盘底噪 */
-      const len = Math.floor(ctx.sampleRate * 2);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const d = buf.getChannelData(0);
-      let last = 0;
-      for (let i = 0; i < len; i++) {
-        const w = Math.random() * 2 - 1;
-        last = (last + 0.02 * w) / 1.02;
-        d[i] = last * 3.2;
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.loop = true;
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.value = 820;
-      const ng = ctx.createGain();
-      ng.gain.value = 0.15;
-      src.connect(lp).connect(ng).connect(master);
-      noiseGain = ng;
+      lp.frequency.value = 5200;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -22;
+      comp.ratio.value = 3;
+      master.connect(lp).connect(comp).connect(ctx.destination);
 
-      /* 12 格/秒的走片颤动 */
-      const lfo = ctx.createOscillator();
-      lfo.type = 'square';
-      lfo.frequency.value = 12;
-      const lg = ctx.createGain();
-      lg.gain.value = 0.05;
-      lfo.connect(lg).connect(ng.gain);
+      dry = ctx.createGain();
+      dry.gain.value = 0.85;
+      dry.connect(master);
 
-      /* 极轻的底噪和声 */
-      const padGain = ctx.createGain();
-      padGain.gain.value = 0.035;
-      padGain.connect(master);
-      [110, 164.81, 220].forEach(function (f, i) {
+      if (lowCpu()) {
+        wet = null;
+      } else {
+        /* 生成一段 3.2s 的混响脉冲，不用任何音频文件 */
+        const len = Math.floor(ctx.sampleRate * 3.2);
+        const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = ir.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4);
+          }
+        }
+        const conv = ctx.createConvolver();
+        conv.buffer = ir;
+        wet = ctx.createGain();
+        wet.gain.value = 0.5;
+        conv.connect(wet).connect(master);
+        wet.__in = conv;
+      }
+
+      padBus = ctx.createGain();
+      padBus.gain.value = 0.55;
+      padBus.connect(dry);
+      if (wet) padBus.connect(wet.__in || wet);
+
+      built = true;
+    }
+
+    function send(node) {
+      node.connect(dry);
+      if (wet) node.connect(wet.__in || wet);
+    }
+
+    /* 空灵钢琴音色：正弦基频 + 两层泛音，快起音、长衰减 */
+    function pluck(freq, at, vel) {
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, at);
+      env.gain.linearRampToValueAtTime(vel, at + 0.014);
+      env.gain.exponentialRampToValueAtTime(0.0001, at + 2.5);
+
+      const tone = ctx.createBiquadFilter();
+      tone.type = 'lowpass';
+      tone.frequency.setValueAtTime(3000, at);
+      tone.frequency.exponentialRampToValueAtTime(1100, at + 1.8);
+      tone.Q.value = 0.4;
+
+      [[1, 1], [2, 0.3], [3, 0.1]].forEach(function (h) {
         const o = ctx.createOscillator();
         o.type = 'sine';
-        o.frequency.value = f;
-        o.detune.value = i * 4 - 4;
+        o.frequency.value = freq * h[0];
         const g = ctx.createGain();
-        g.gain.value = 0.5 / (i + 1);
-        o.connect(g).connect(padGain);
-        o.start();
-        nodes.push(o);
+        g.gain.value = h[1];
+        o.connect(g).connect(tone);
+        o.start(at);
+        o.stop(at + 2.7);
       });
 
-      src.start();
-      lfo.start();
-      nodes.push(src, lfo);
+      tone.connect(env);
+      send(env);
+    }
 
-      /* 过片咔哒声的素材 */
-      const clen = Math.floor(ctx.sampleRate * 0.05);
-      clickBuf = ctx.createBuffer(1, clen, ctx.sampleRate);
-      const cd = clickBuf.getChannelData(0);
-      for (let i = 0; i < clen; i++) {
-        cd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / clen, 4);
+    /* 暖 pad：每个和弦长音，交叉淡入淡出 */
+    function pad(index, at, dur) {
+      const notes = CHORDS[index];
+      const list = lowCpu() ? notes.slice(1, 3) : notes.slice(1);
+      list.forEach(function (m, i) {
+        const o = ctx.createOscillator();
+        o.type = i % 2 ? 'triangle' : 'sine';
+        o.frequency.value = hz(m) * (1 + (i - 1) * 0.0016);
+        const g = ctx.createGain();
+        const peak = 0.055 / (1 + i * 0.45);
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.linearRampToValueAtTime(peak, at + 1.3);
+        g.gain.setValueAtTime(peak, at + dur - 1.4);
+        g.gain.linearRampToValueAtTime(0.0001, at + dur);
+        o.connect(g);
+        g.connect(padBus);
+        o.start(at);
+        o.stop(at + dur + 0.1);
+        padVoices.push(o);
+        if (padVoices.length > 40) padVoices = padVoices.slice(-20);
+      });
+    }
+
+    function schedule() {
+      if (!on || !ctx || document.hidden) return;
+      const ahead = ctx.currentTime + 0.9;
+      let guard = 0;
+      while (nextTime < ahead && guard++ < 24) {
+        const chord = CHORDS[bar % CHORDS.length];
+        if (step % 8 === 0) pad(bar % CHORDS.length, nextTime, BAR + 1.3);
+
+        /* 五声音阶琶音：上行、留白、偶尔落在高八度 */
+        const density = lowCpu() ? 0.5 : 0.72;
+        if (Math.random() < density) {
+          const oct = [0, 0, 12, 12, 0, 12, 0, 12][step % 8];
+          const pick = chord[1 + Math.floor(Math.random() * (chord.length - 1))] + oct;
+          pluck(hz(pick), nextTime + (Math.random() - 0.5) * 0.014, 0.1 + Math.random() * 0.07);
+        }
+        nextTime += STEP;
+        step++;
+        if (step % 8 === 0) bar++;
       }
     }
 
-    function clack() {
-      if (!on || !ctx || !clickBuf) return;
-      try {
-        const t = ctx.currentTime;
-        const s = ctx.createBufferSource();
-        s.buffer = clickBuf;
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 1500 + Math.random() * 700;
-        bp.Q.value = 1.5;
-        const g = ctx.createGain();
-        g.gain.value = 0.16;
-        s.connect(bp).connect(g).connect(master);
-        s.start(t);
-        s.stop(t + 0.1);
-      } catch (err) {}
+    function stopPad() {
+      padVoices.forEach(function (o) {
+        try { o.stop(); } catch (e) {}
+      });
+      padVoices = [];
+    }
+
+    function fade(to, sec) {
+      const t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(master.gain.value, t);
+      master.gain.linearRampToValueAtTime(to, t + sec);
     }
 
     function toggle() {
       try {
-        if (!ctx) build();
+        if (!built) build();
         if (ctx.state === 'suspended') ctx.resume();
         on = !on;
-        const t = ctx.currentTime;
-        master.gain.cancelScheduledValues(t);
-        master.gain.setTargetAtTime(on ? 0.7 : 0, t, 0.18);
+
+        if (on) {
+          step = 0;
+          bar = 0;
+          nextTime = ctx.currentTime + 0.25;
+          pad(0, nextTime, BAR + 1.3);
+          step = 1;
+          schedule();
+          if (!timer) timer = setInterval(schedule, 240);
+          fade(LEVEL, 2.6);
+        } else {
+          fade(0, 1.5);
+          setTimeout(stopPad, 1800);
+          if (timer) { clearInterval(timer); timer = null; }
+        }
+
         btn.classList.toggle('is-on', on);
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        txt.textContent = on ? '放映声 开' : '放映声 关';
+        txt.textContent = on ? '背景音乐 开' : '背景音乐 关';
       } catch (err) {
-        txt.textContent = '声音不可用';
+        txt.textContent = '音乐不可用';
       }
     }
 
+    /* 切后台自动静音，回来自动恢复 */
+    document.addEventListener('visibilitychange', function () {
+      if (!ctx || !on) return;
+      if (document.hidden) {
+        fade(0, 0.25);
+        setTimeout(function () {
+          if (document.hidden && ctx && ctx.state === 'running') ctx.suspend();
+        }, 350);
+      } else {
+        if (ctx.state === 'suspended') ctx.resume();
+        nextTime = Math.max(nextTime, ctx.currentTime + 0.15);
+        fade(LEVEL, 1.4);
+        schedule();
+        if (!timer) timer = setInterval(schedule, 240);
+      }
+    });
+
     btn.addEventListener('click', toggle);
-    return { toggle: toggle, isOn: function () { return on; }, clack: clack };
+    return {
+      toggle: toggle,
+      isOn: function () { return on; },
+      state: function () { return ctx ? ctx.state : 'none'; },
+      gain: function () { return master ? master.gain.value : 0; }
+    };
   }
 
   /* ---------------- 灯箱 ---------------- */
@@ -769,7 +980,6 @@
 
   /* ---------------- 小猫 ---------------- */
   let catLook = function () {};
-  let advanceHook = function () {};
   let dragMoved = false;
   const cat = createCat();
   catLook = cat.look;
@@ -911,7 +1121,6 @@
   const reel = createReel();
   const lb = createLightbox();
   const sound = createSound();
-  advanceHook = function () { sound.clack(); };
 
   if (reduce) {
     if (root.classList.contains('is-static')) {
@@ -966,7 +1175,10 @@
     state: reel.state,
     mode: reel.mode,
     degrade: reel.degrade,
-    measure: reel.measure
+    measure: reel.measure,
+    play: reel.play,
+    playing: reel.playing,
+    autoIndex: reel.autoIndex
   };
   window.__sound = sound;
 })();

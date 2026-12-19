@@ -39,11 +39,16 @@
       <header class="hud">
         <span class="hud__brand"><i></i>光遇 · 夜航胶片</span>
         <span class="hud__mid">ROLL 01 &nbsp;/&nbsp; 8 EXP &nbsp;/&nbsp; 24 FPS</span>
-        <button class="hud__btn" id="soundBtn" type="button" aria-pressed="false">
-          <span class="hud__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          <span id="soundTxt">放映声 关</span>
-        </button>
-        <button class="hud__btn hud__btn--motion" id="motionBtn" type="button" hidden>播放动态版</button>
+        <span class="hud__acts">
+          <button class="hud__btn hud__btn--play" id="playBtn" type="button" aria-pressed="false" hidden>
+            <span id="playTxt">暂停放映</span>
+          </button>
+          <button class="hud__btn" id="soundBtn" type="button" aria-pressed="false">
+            <span class="hud__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span id="soundTxt">背景音乐 关</span>
+          </button>
+          <button class="hud__btn hud__btn--motion" id="motionBtn" type="button" hidden>播放动态版</button>
+        </span>
       </header>
 
       <div class="viewport" id="viewport">
@@ -54,8 +59,7 @@
             <p class="lead__k">KODAK 5219 · TUNGSTEN 500T · 8 EXP</p>
             <h1 class="lead__t">夜航<span class="lead__dot">·</span><em>八格</em></h1>
             <p class="lead__s">一卷没有冲洗的胶片<br>记着我们飞过的八个傍晚</p>
-            <button class="lead__go" id="startBtn" type="button">开始放映 <span aria-hidden="true">↘</span></button>
-            <p class="lead__hint">向下滚动 · 胶片开始转动</p>
+            <button class="lead__go" id="startBtn" type="button"><span id="startTxt">开始放映</span> <span aria-hidden="true">↘</span></button>
             <span class="lead__mark" aria-hidden="true">1A</span>
           </div>
 
@@ -270,7 +274,6 @@
     <div class="coda__hd">
       <p class="coda__k">DARKROOM · CONTACT SHEET 01</p>
       <h2 class="coda__t">冲印完成</h2>
-      <p class="coda__s">八格都在这儿了。点任意一张，可以看原尺寸。</p>
     </div>
     <div class="sheet" id="sheetGrid">
       <button class="sheet__cell" type="button" data-index="0" aria-label="查看第 1 张：云野的星台">
@@ -343,7 +346,6 @@
     <h2 id="lbTitle">—</h2>
     <p id="lbDesc">—</p>
   </div>
-  <p class="lb__hint">左右滑动切换 · 下滑关闭</p>
 </div>
 
 <script src="assets/js/photo.js"></script>
