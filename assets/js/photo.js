@@ -1012,12 +1012,12 @@
     if (!stage) {
       return { start: function () {}, stop: function () {}, scene: function () { return 0; } };
     }
-    const DUR = [2600, 2800, 3600, 3400, 3400, 3000, 3800, 4600];
+    const DUR = [2600, 2800, 5600, 3400, 3400, 3000, 3800, 4600];
     /* 台词归属：谁说话，气泡就锚在谁头顶 */
     const LINES = [
       { who: 'crab', t: '夹你！咔咔~', at: 'claw' },
       { who: 'kid', t: '呀！' },
-      { who: 'crab', t: '别追啦！' },
+      { who: 'crab', t: '对不起嘛…' },
       { who: 'crab', t: '给你～' },
       { who: 'kid', t: '好看！' },
       { who: 'crab', t: '嘿咻～' },
@@ -1072,6 +1072,12 @@
       if (!el) return;
       el.textContent = L.t;
       if (sayDelay) { clearTimeout(sayDelay); sayDelay = 0; }
+      if (n === 2) {
+        /* 第三幕：等螃蟹急停道歉后再说话 */
+        sayDelay = setTimeout(function () { el.classList.add('is-on'); }, 3000);
+        followSay();
+        return;
+      }
       if (n === 7) {
         /* 第八幕：等烛火点亮后再说话 */
         sayDelay = setTimeout(function () { el.classList.add('is-on'); }, 2300);
