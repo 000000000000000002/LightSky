@@ -1015,7 +1015,7 @@
     const DUR = [2600, 2800, 3600, 3400, 3400, 3000, 3800, 4600];
     /* 台词归属：谁说话，气泡就锚在谁头顶 */
     const LINES = [
-      { who: 'crab', t: '咔咔！' },
+      { who: 'crab', t: '夹你！咔咔~', at: 'claw' },
       { who: 'kid', t: '呀！' },
       { who: 'crab', t: '别追啦！' },
       { who: 'crab', t: '给你～' },
@@ -1030,7 +1030,7 @@
       both: $('.toon-say--both', stage)
     };
     const toons = { crab: $('.crab-root', stage), kid: $('.kid-root', stage) };
-    let i = 0, timer = null, running = false, sayRaf = 0, sayOn = null, sayDelay = 0;
+    let i = 0, timer = null, running = false, sayRaf = 0, sayOn = null, sayAt = null, sayDelay = 0;
 
     function placeSay(el, ax, ay) {
       const sr = stage.getBoundingClientRect();
@@ -1047,6 +1047,15 @@
       if (!el || !toons.crab || !toons.kid) return;
       const cr = toons.crab.getBoundingClientRect();
       const kr = toons.kid.getBoundingClientRect();
+      if (sayAt === 'claw') {
+        const claw = document.querySelector('.claw--r');
+        if (claw) {
+          const cw = claw.getBoundingClientRect();
+          placeSay(el, cw.right - 20, cw.top + cw.height * .5 + 10);
+          sayRaf = requestAnimationFrame(followSay);
+          return;
+        }
+      }
       if (sayOn === 'crab') placeSay(el, cr.left + cr.width / 2, cr.top + cr.height * .04);
       else if (sayOn === 'kid') placeSay(el, kr.left + kr.width / 2, kr.top + kr.height * .04);
       else placeSay(el, (cr.left + cr.width / 2 + kr.left + kr.width / 2) / 2, Math.min(cr.top, kr.top) + kr.height * .04);
@@ -1058,6 +1067,7 @@
       Object.keys(says).forEach(function (k) { if (says[k]) says[k].classList.remove('is-on'); });
       if (sayRaf) { cancelAnimationFrame(sayRaf); sayRaf = 0; }
       sayOn = L.who;
+      sayAt = L.at || null;
       const el = says[sayOn];
       if (!el) return;
       el.textContent = L.t;
@@ -1077,6 +1087,7 @@
       Object.keys(says).forEach(function (k) { if (says[k]) says[k].classList.remove('is-on'); });
       if (sayRaf) { cancelAnimationFrame(sayRaf); sayRaf = 0; }
       sayOn = null;
+      sayAt = null;
     }
 
     function tick() {
