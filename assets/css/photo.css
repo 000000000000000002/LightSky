@@ -841,42 +841,94 @@ body.is-lb .toon-stage{opacity:0;}
 @keyframes s7zzz{0%,28%{opacity:0;transform:translateY(3px) scale(.8);}50%,92%{opacity:1;transform:translateY(-4px) scale(1);}100%{opacity:0;transform:translateY(-6px) scale(1.1);}}
 @keyframes s7breathe{0%,100%{transform:scale(1,1);}50%{transform:scale(1.022,.99);}}
 
-/* ===== 8 一起比心 ===== */
-[data-scene="8"] .crab-root{animation:s8crab 3s cubic-bezier(.3,.8,.3,1);}
-[data-scene="8"] .kid-root{animation:s8kid 3s cubic-bezier(.3,.8,.3,1);}
-[data-scene="8"] .claw--l{animation:s8raiseL 3s ease-in-out;}
-[data-scene="8"] .claw--r{animation:s8raiseR 3s ease-in-out;}
+/* ===== 8 互相点蜡烛 ===== */
+.prop-candle{width:16px;height:32px;bottom:15%;}
+.prop-candle--l{left:22%;}
+.prop-candle--r{right:22%;}
+.cd-flame{opacity:0;transform-box:fill-box;transform-origin:50% 88%;filter:drop-shadow(0 0 6px rgba(255,190,110,.95));}
+.toon-glow{
+  position:absolute;left:50%;bottom:6%;width:126%;height:82%;transform:translateX(-50%);
+  border-radius:50%;pointer-events:none;z-index:-1;opacity:0;
+  background:radial-gradient(50% 50% at 50% 62%,rgba(255,186,104,.6),rgba(255,150,70,0) 72%);
+}
+.toon-warm{
+  position:absolute;bottom:8%;width:48%;height:64%;border-radius:50%;
+  background:radial-gradient(50% 50% at 50% 58%,rgba(255,196,118,.6),rgba(255,160,80,0) 72%);
+  opacity:0;pointer-events:none;
+}
+.toon-warm--l{left:1%;}
+.toon-warm--r{right:0;}
 
-[data-scene="8"] .prop-heart{animation:s8heart 3s ease-out;}
-[data-scene="8"] .toon-shadow--l,[data-scene="8"] .toon-shadow--r{animation:s8shadow 3s cubic-bezier(.3,.8,.3,1);}
-[data-scene="8"] .kid-cape{animation:s8cape 3s cubic-bezier(.3,.8,.3,1);}
-[data-scene="8"] .kid-hair{animation:s8hair 3s cubic-bezier(.3,.8,.3,1);}
-[data-scene="8"] .fx-fx b{animation:sparkTwinkle 3s ease-in-out;}
+[data-scene="8"] .crab-root{animation:s8crab 4.6s cubic-bezier(.35,.1,.3,1);}
+[data-scene="8"] .kid-root{animation:s8kid 4.6s cubic-bezier(.35,.1,.3,1);}
+[data-scene="8"] .claw--l{animation:s8holdL 4.6s ease-in-out;}
+[data-scene="8"] .claw--r{animation:s8holdR 4.6s ease-in-out;}
+[data-scene="8"] .kid-cape{animation:s8cape 4.6s ease-in-out;}
+[data-scene="8"] .kid-hair{animation:s8hair 4.6s ease-in-out;}
+[data-scene="8"] .prop-candle--l{animation:s8candleL 4.6s cubic-bezier(.4,.1,.3,1);}
+[data-scene="8"] .prop-candle--r{animation:s8candleR 4.6s cubic-bezier(.4,.1,.3,1);}
+[data-scene="8"] .cd-flame{animation:s8flame 4.6s ease-out;}
+[data-scene="8"] .toon-glow{animation:s8glow 4.6s ease-out;}
+[data-scene="8"] .toon-warm--l,[data-scene="8"] .toon-warm--r{animation:s8warm 4.6s ease-out;}
+[data-scene="8"] .fx-fx b{animation:sparkTwinkle 4.6s ease-in-out;}
+
 @keyframes s8crab{
-  0%,100%{transform:translate(0,0) scale(1,1);}
-  10%{transform:translate(0,2px) scale(1.05,.94);}
-  28%{transform:translate(0,-12px) scale(.94,1.07);}
-  42%,66%{transform:translate(0,-12px) scale(1,1);}
-  80%{transform:translate(0,1px) scale(1.04,.96);}
-  92%,100%{transform:translate(0,0) scale(1,1);}
+  0%,6%{transform:translateX(0) rotate(0);filter:brightness(.07) saturate(.25);}
+  14%{transform:translateX(3px) rotate(2deg);filter:brightness(.09) saturate(.25);}
+  24%,32%{transform:translateX(6px) rotate(3deg);filter:brightness(.12) saturate(.3);}
+  40%{transform:translateX(6px) rotate(3deg);filter:brightness(.45) saturate(.7);}
+  52%{transform:translateX(6px) rotate(3deg);filter:brightness(.85) saturate(.95);}
+  64%{transform:translateX(5px) rotate(2deg);filter:brightness(1) saturate(1);}
+  78%,100%{transform:translateX(3px) rotate(1deg);filter:brightness(1) saturate(1);}
 }
 @keyframes s8kid{
-  0%,100%{transform:translate(0,0) scale(1,1);}
-  10%{transform:translate(0,2px) scale(1.05,.94);}
-  28%{transform:translate(0,-12px) scale(.94,1.07);}
-  42%,66%{transform:translate(0,-12px) scale(1,1);}
-  80%{transform:translate(0,1px) scale(1.04,.96);}
-  92%,100%{transform:translate(0,0) scale(1,1);}
+  0%,6%{transform:translateX(0) rotate(0);filter:brightness(.07) saturate(.25);}
+  14%{transform:translateX(-3px) rotate(-2deg);filter:brightness(.09) saturate(.25);}
+  24%,32%{transform:translateX(-6px) rotate(-3deg);filter:brightness(.12) saturate(.3);}
+  40%{transform:translateX(-6px) rotate(-3deg);filter:brightness(.45) saturate(.7);}
+  52%{transform:translateX(-6px) rotate(-3deg);filter:brightness(.85) saturate(.95);}
+  64%{transform:translateX(-5px) rotate(-2deg);filter:brightness(1) saturate(1);}
+  78%,100%{transform:translateX(-3px) rotate(-1deg);filter:brightness(1) saturate(1);}
 }
-@keyframes s8raiseL{0%,100%{transform:rotate(0);}20%,80%{transform:rotate(-42deg);}}
-@keyframes s8raiseR{0%,100%{transform:rotate(0);}20%,80%{transform:rotate(42deg);}}
-
-@keyframes s8heart{
-  0%,26%{opacity:0;transform:scale(.2) translateY(6px);}
-  40%{opacity:1;transform:scale(1.25) translateY(0);}
-  52%,84%{opacity:1;transform:scale(1) translateY(-4px);}
-  100%{opacity:0;transform:scale(.9) translateY(-14px);}
+@keyframes s8candleL{
+  0%,5%{opacity:0;transform:translateX(0);}
+  10%{opacity:1;transform:translateX(0);}
+  24%{transform:translateX(18px);}
+  32%,100%{transform:translateX(28px);}
 }
+@keyframes s8candleR{
+  0%,5%{opacity:0;transform:translateX(0);}
+  10%{opacity:1;transform:translateX(0);}
+  24%{transform:translateX(-18px);}
+  32%,100%{transform:translateX(-28px);}
+}
+@keyframes s8flame{
+  0%,30%{opacity:0;transform:scale(.2);}
+  37%{opacity:1;transform:scale(1.3);}
+  43%{opacity:1;transform:scale(.88);}
+  50%{opacity:1;transform:scale(1.08);}
+  58%{opacity:1;transform:scale(.96);}
+  66%{opacity:1;transform:scale(1.05);}
+  74%{opacity:1;transform:scale(.98);}
+  84%,100%{opacity:1;transform:scale(1);}
+}
+@keyframes s8glow{
+  0%,10%{opacity:.24;}
+  24%{opacity:.32;}
+  34%{opacity:.52;}
+  48%{opacity:.58;}
+  70%,100%{opacity:.42;}
+}
+@keyframes s8warm{
+  0%,32%{opacity:0;transform:scale(.55);}
+  44%{opacity:.72;transform:scale(1.04);}
+  60%{opacity:.38;transform:scale(1.14);}
+  78%,100%{opacity:0;transform:scale(1.2);}
+}
+@keyframes s8holdL{0%,100%{transform:rotate(0);}22%,62%{transform:rotate(-14deg);}}
+@keyframes s8holdR{0%,100%{transform:rotate(0);}22%,62%{transform:rotate(14deg);}}
+@keyframes s8cape{0%,44%{transform:rotate(0);}58%{transform:rotate(-3deg);}76%{transform:rotate(2deg);}90%,100%{transform:rotate(0);}}
+@keyframes s8hair{0%,40%{transform:rotate(0);}54%{transform:rotate(-3deg);}72%{transform:rotate(3deg);}86%,100%{transform:rotate(0);}}
 
 /* 第一/二/三幕加强 */
 @keyframes s2brow{0%,14%{opacity:0;transform:translateY(0);}24%,82%{opacity:1;transform:translateY(-.8px);}92%,100%{opacity:0;}}
@@ -887,13 +939,10 @@ body.is-lb .toon-stage{opacity:0;}
 @keyframes s3speed{0%{opacity:0;transform:scaleX(.3);}22%{opacity:.85;transform:scaleX(1.7);}48%{opacity:0;transform:scaleX(2.4);}100%{opacity:0;transform:scaleX(2.4);}}
 @keyframes dustRun{0%,28%{opacity:0;transform:translate(0,0) scale(.4,.4);}44%{opacity:.9;transform:translate(-4px,-2px) scale(1.9,.65);}74%,100%{opacity:0;transform:translate(-10px,-6px) scale(2.4,.5);}}
 /* 迟滞与投影（本轮新增） */
-@keyframes s8hair{0%,100%{transform:rotate(0);}16%{transform:rotate(-3deg);}30%{transform:rotate(6deg);}46%{transform:rotate(-4deg);}64%{transform:rotate(2deg);}82%,100%{transform:rotate(0);}}
 @keyframes s2hair{0%,100%{transform:rotate(0) translateY(0);}10%{transform:rotate(-3deg) translateY(1px);}24%{transform:rotate(7deg) translateY(-2px);}40%{transform:rotate(-4deg) translateY(0);}56%{transform:rotate(3deg);}72%{transform:rotate(-1deg);}88%,100%{transform:rotate(0);}}
 @keyframes s2shadow{0%,100%{transform:scale(1);opacity:.85;}9%{transform:scale(1.12);opacity:.95;}22%{transform:scale(.72);opacity:.45;}34%,58%{transform:scale(.75);opacity:.5;}64%{transform:scale(1.14);opacity:.95;}74%{transform:scale(.97);opacity:.85;}88%,100%{transform:scale(1);opacity:.85;}}
 @keyframes s4cape{0%,100%{transform:rotate(0);}22%{transform:rotate(-3deg) scaleY(1.02);}38%{transform:rotate(2deg);}56%{transform:rotate(-1deg);}72%,100%{transform:rotate(0);}}
 @keyframes s4hair{0%,100%{transform:rotate(0);}18%{transform:rotate(4deg);}34%{transform:rotate(-3deg);}52%{transform:rotate(2deg);}70%,100%{transform:rotate(0);}}
-@keyframes s8shadow{0%,100%{transform:scale(1);opacity:.85;}12%{transform:scale(1.1);opacity:.92;}20%{transform:scale(.78);opacity:.5;}30%,48%{transform:scale(.72);opacity:.45;}56%{transform:scale(1.12);opacity:.95;}66%{transform:scale(.97);opacity:.85;}84%,100%{transform:scale(1);opacity:.85;}}
-@keyframes s8cape{0%,100%{transform:rotate(0);}14%{transform:rotate(0) scaleY(.96);}26%{transform:rotate(-5deg) scaleY(1.05);}40%{transform:rotate(3deg);}58%{transform:rotate(-2deg);}76%,100%{transform:rotate(0);}}
 
 /* 静态 / 降级兜底 */
 html.is-static .toon-stage *{animation:none !important;}

@@ -1012,7 +1012,7 @@
     if (!stage) {
       return { start: function () {}, stop: function () {}, scene: function () { return 0; } };
     }
-    const DUR = [2600, 2800, 3600, 3400, 3400, 3000, 3800, 3000];
+    const DUR = [2600, 2800, 3600, 3400, 3400, 3000, 3800, 4600];
     /* 台词归属：谁说话，气泡就锚在谁头顶 */
     const LINES = [
       { who: 'crab', t: '咔咔！' },
@@ -1022,7 +1022,7 @@
       { who: 'kid', t: '好看！' },
       { who: 'crab', t: '嘿咻～' },
       { who: 'kid', t: 'z z' },
-      { who: 'both', t: '嘿嘿' }
+      { who: 'kid', t: '点亮啦～' }
     ];
     const says = {
       crab: $('.toon-say--crab', stage),
@@ -1030,7 +1030,7 @@
       both: $('.toon-say--both', stage)
     };
     const toons = { crab: $('.crab-root', stage), kid: $('.kid-root', stage) };
-    let i = 0, timer = null, running = false, sayRaf = 0, sayOn = null;
+    let i = 0, timer = null, running = false, sayRaf = 0, sayOn = null, sayDelay = 0;
 
     function placeSay(el, ax, ay) {
       const sr = stage.getBoundingClientRect();
@@ -1061,11 +1061,19 @@
       const el = says[sayOn];
       if (!el) return;
       el.textContent = L.t;
+      if (sayDelay) { clearTimeout(sayDelay); sayDelay = 0; }
+      if (n === 7) {
+        /* 第八幕：等烛火点亮后再说话 */
+        sayDelay = setTimeout(function () { el.classList.add('is-on'); }, 2300);
+        followSay();
+        return;
+      }
       el.classList.add('is-on');
       followSay();
     }
 
     function hideLine() {
+      if (sayDelay) { clearTimeout(sayDelay); sayDelay = 0; }
       Object.keys(says).forEach(function (k) { if (says[k]) says[k].classList.remove('is-on'); });
       if (sayRaf) { cancelAnimationFrame(sayRaf); sayRaf = 0; }
       sayOn = null;
